@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cosmic Explorer: My Big Book of Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Live Deep-Space Starfield Backdrop -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Control Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <button id="btn-toc" class="icon-pill" title="Chapters" aria-label="Open chapters menu">
+          <span>📑</span>
+          <span class="pill-label">Chapters</span>
+        </button>
+        <div class="brand-title">
+          <span class="brand-icon">🚀</span>
+          <div>
+            <h1>Cosmic Explorer</h1>
+            <p class="brand-sub">My Big Book of Space</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <button id="btn-profile" class="icon-pill profile-pill" title="Explorer Name">
+          <span>👩‍🚀</span>
+          <span id="explorer-name-badge">Space Explorer</span>
+        </button>
+
+        <button id="btn-secrets" class="icon-pill secrets-pill" title="Hidden Space Secrets">
+          <span>🔭</span>
+          <span id="secrets-count">0/11</span>
+        </button>
+
+        <div class="voice-anchor">
+          <button id="btn-voice-menu" class="icon-pill voice-pill" title="Indian English Voice Settings">
+            <span>🇮🇳</span>
+            <span class="pill-label">Voice</span>
+          </button>
+
+          <!-- Voice Picker Popover -->
+          <div id="voice-popover" class="voice-popover hidden" role="dialog" aria-label="Voice Settings">
+            <div class="popover-header">
+              <strong>🇮🇳 Indian English Narrator</strong>
+              <button id="btn-close-voice" class="close-mini" aria-label="Close voice settings">✕</button>
+            </div>
+            <div id="voice-status-badge" class="voice-status-badge">Detecting Indian voices...</div>
+
+            <label class="field-label" for="voice-select">Choose Narrator Voice</label>
+            <select id="voice-select" class="voice-select"></select>
+
+            <label class="field-label" for="speed-slider">
+              Reading Speed: <span id="speed-value">0.92x</span>
+            </label>
+            <input id="speed-slider" type="range" min="0.75" max="1.15" step="0.05" value="0.92" />
+
+            <div class="popover-toggle-row">
+              <label class="checkbox-label">
+                <input id="chk-mp3-mode" type="checkbox" checked />
+                <span>Use studio MP3s in <code>audio/</code> if available</span>
+              </label>
+            </div>
+
+            <button id="btn-test-voice" class="btn-primary full-width">🔊 Test Indian Voice</button>
+            <p id="voice-tip" class="voice-tip">
+              Tip: Microsoft Edge & Android Chrome include natural Indian English voices like Neerja & Google India.
+            </p>
+          </div>
+        </div>
+
+        <button id="btn-music" class="icon-pill" title="Ambient Space Music" aria-pressed="false">
+          <span>🎵</span>
+          <span class="pill-label">Music</span>
+        </button>
+
+        <button id="btn-sfx" class="icon-pill active" title="Sound Effects" aria-pressed="true">
+          <span>✨</span>
+          <span class="pill-label">SFX</span>
+        </button>
+
+        <button id="btn-autoread" class="icon-pill" title="Auto-Read Each Page" aria-pressed="false">
+          <span>📖</span>
+          <span class="pill-label">Auto-Read</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hardcover Open Book Stage -->
+    <main class="book-stage" id="book-stage">
+      <div class="book-wrapper" id="book-wrapper">
+        <div class="book-hardcover">
+          <div class="book-spread" id="book-spread">
+            <!-- LEFT PAGE: Story, Glossary Words, Fun Fact & Audio Controls -->
+            <section class="book-page page-left" id="page-left" aria-label="Story Page">
+              <div class="page-top-meta">
+                <span class="chapter-pill" id="chapter-badge">Cover</span>
+                <span class="page-number" id="page-num-left">1</span>
+              </div>
+
+              <div class="story-scroll" id="story-scroll">
+                <h2 class="chapter-title" id="chapter-title">Cosmic Explorer</h2>
+                <p class="chapter-subtitle" id="chapter-subtitle">An Animated Journey Through Space</p>
+
+                <!-- Sentences rendered dynamically with tap-to-read + glowing glossary words -->
+                <div class="story-body" id="story-body"></div>
+
+                <!-- Fun Scale / Travel Comparison Pill -->
+                <div class="scale-card hidden" id="scale-card">
+                  <span class="scale-icon">🚗</span>
+                  <div class="scale-text" id="scale-text"></div>
+                </div>
+
+                <!-- Did You Know Fun Fact Card -->
+                <div class="fact-card hidden" id="fact-card">
+                  <div class="fact-header">
+                    <span>🌟 Did You Know?</span>
+                    <button id="btn-read-fact" class="mini-speak-btn" title="Read Fun Fact">🔊</button>
+                  </div>
+                  <p id="fact-text"></p>
+                </div>
+
+                <!-- Glossary Hint -->
+                <p class="glossary-hint hidden" id="glossary-hint">
+                  💡 Tap any <span class="hint-word-sample">glowing word</span> to hear what it means!
+                </p>
+              </div>
+
+              <!-- Read Aloud Action Bar -->
+              <div class="read-controls">
+                <button id="btn-read-page" class="btn-read">
+                  <span id="read-btn-icon">🔊</span>
+                  <span id="read-btn-label">Read to Me</span>
+                </button>
+                <div class="speaking-wave hidden" id="speaking-wave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <!-- Hidden Space Secret Collectible (positioned dynamically per chapter) -->
+              <button id="secret-spot" class="secret-spot hidden" title="What is hiding here?" aria-label="Hidden space secret"></button>
+            </section>
+
+            <!-- Realistic Center Book Spine -->
+            <div class="book-spine" aria-hidden="true"></div>
+
+            <!-- RIGHT PAGE: 60fps Interactive Canvas OR Junior Astronaut Quiz -->
+            <section class="book-page page-right" id="page-right" aria-label="Interactive Space Page">
+              <div class="page-top-meta">
+                <span class="interact-pill" id="interact-badge">✨ Interactive Lab</span>
+                <span class="page-number" id="page-num-right">2</span>
+              </div>
+
+              <!-- Interactive Canvas View (Chapters 0-10) -->
+              <div class="scene-wrapper" id="scene-wrapper">
+                <div class="canvas-frame">
+                  <canvas id="scene-canvas" width="600" height="440"></canvas>
+                  <div class="scene-overlay-badge hidden" id="scene-overlay-badge"></div>
+                </div>
+
+                <div class="scene-hint" id="scene-hint">Tap the space picture to play!</div>
+                <div class="scene-controls" id="scene-controls"></div>
+              </div>
+
+              <!-- Junior Astronaut Quiz & Badge View (Chapter 11) -->
+              <div class="quiz-wrapper hidden" id="quiz-wrapper">
+                <div id="quiz-stage"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Swipe Helper -->
+      <div class="swipe-tip" aria-hidden="true">👆 Swipe left or right to turn pages</div>
+    </main>
+
+    <!-- Bottom Star Trail Navigation -->
+    <footer class="star-trail-bar">
+      <button id="btn-prev" class="nav-btn" aria-label="Previous Page">
+        <span>◀</span>
+        <span class="nav-text">Back</span>
+      </button>
+
+      <div class="star-trail" id="star-trail" role="navigation" aria-label="Chapter Progress"></div>
+
+      <button id="btn-next" class="nav-btn nav-btn-next" aria-label="Next Page">
+        <span class="nav-text">Next</span>
+        <span>▶</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Reactive Animated Space Mascot ("Cosmo the Space Pup") -->
+  <div id="mascot-widget" class="mascot-widget" aria-live="polite">
+    <div id="mascot-bubble" class="mascot-bubble hidden">
+      <p id="mascot-text">Namaste! Tap me anytime for a space tip!</p>
+    </div>
+    <button id="mascot-btn" class="mascot-btn" title="Tap Cosmo the Space Pup!" aria-label="Tap Cosmo the Space Pup">
+      <div id="mascot-avatar" class="mascot-avatar"></div>
+    </button>
+  </div>
+
+  <!-- Tap-a-Word Glossary Modal -->
+  <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-term">
+    <div class="modal-card glossary-card">
+      <button class="modal-close" data-close="glossary-modal" aria-label="Close">✕</button>
+      <div class="glossary-emoji" id="glossary-emoji">🪐</div>
+      <h3 id="glossary-term">Orbit</h3>
+      <p class="glossary-phonetic" id="glossary-phonetic">OR-bit</p>
+      <p class="glossary-def" id="glossary-def"></p>
+      <button id="btn-speak-glossary" class="btn-primary">🔊 Hear Pronunciation</button>
+    </div>
+  </div>
+
+  <!-- Cosmic Secrets Sticker Album Modal -->
+  <div id="secrets-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="secrets-title">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="secrets-modal" aria-label="Close">✕</button>
+      <h3 id="secrets-title">🔭 Cosmic Secrets Sticker Album</h3>
+      <p class="modal-sub">Every chapter hides a secret space treasure on the story page. Can you find all 11?</p>
+      <div id="secrets-grid" class="secrets-grid"></div>
+    </div>
+  </div>
+
+  <!-- Table of Contents Modal -->
+  <div id="toc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="toc-title">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="toc-modal" aria-label="Close">✕</button>
+      <h3 id="toc-title">📑 Chapters of Space</h3>
+      <div id="toc-grid" class="toc-grid"></div>
+    </div>
+  </div>
+
+  <!-- Explorer Profile Modal -->
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div class="modal-card">
+      <button class="modal-close" data-close="profile-modal" aria-label="Close">✕</button>
+      <div class="glossary-emoji">👩‍🚀</div>
+      <h3 id="profile-title">Who is Exploring Today?</h3>
+      <p class="modal-sub">Your name will appear on your Space Explorer Badge and save your stars!</p>
+      <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter your name..." />
+      <div class="modal-actions">
+        <button id="btn-save-profile" class="btn-primary">Save Name 🚀</button>
+        <button id="btn-reset-progress" class="btn-danger-ghost">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner for Secret Finds & Achievements -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Classic script loading (works both locally via file:// and on GitHub Pages) -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/scenes-part1.js"></script>
+  <script src="js/scenes-part2.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
