@@ -1,57 +1,75 @@
 /* =========================================================
    Cosmic Explorer — Book 4 Interactive Canvas Scenes (Ch 0–3)
-   (Future Space Cities + Space City Builder & Shortfall Game)
+   NASA & ISRO Photorealistic Graphics Edition (Requires gfx-engine.js)
    ========================================================= */
 window.COSMIC_BOOK_SCENES = window.COSMIC_BOOK_SCENES || {};
 
 window.COSMIC_BOOK_SCENES.book4 = (function () {
-  function makeStars(count, w = 600, h = 440) {
-    const arr = [];
-    for (let i = 0; i < count; i++) {
-      arr.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 1.7 + 0.5,
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.2 + Math.random() * 2.4
-      });
-    }
-    return arr;
-  }
-
-  function drawStarryBg(ctx, w, h, t, stars, topColor = "#04081a", bottomColor = "#0d1f3a") {
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, topColor);
-    bg.addColorStop(1, bottomColor);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    for (const s of stars) {
-      const a = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-      ctx.fillStyle = `rgba(255, 250, 232, ${a.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
+  const G = window.CosmicGfx;
   const scenes = {};
 
+  function drawPressurizedRover(ctx, x, y, scale = 1, accent = "#38bdf8") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Metallic Pressurized Cabin Hull
+    const bodyG = ctx.createLinearGradient(0, -24, 0, 12);
+    bodyG.addColorStop(0, "#f8fafc");
+    bodyG.addColorStop(0.6, "#cbd5e1");
+    bodyG.addColorStop(1, "#64748b");
+    ctx.fillStyle = bodyG;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    G.roundRectPath(ctx, -38, -22, 76, 30, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Panoramic Cockpit Viewport
+    const winG = ctx.createLinearGradient(12, -18, 34, -4);
+    winG.addColorStop(0, "#e0f2fe");
+    winG.addColorStop(0.5, "#38bdf8");
+    winG.addColorStop(1, "#0369a1");
+    ctx.fillStyle = winG;
+    G.roundRectPath(ctx, 12, -17, 22, 13, 4);
+    ctx.fill();
+
+    // Gold MLI Fuel-Cell Rear Pack
+    G.drawGoldFoil(ctx, -34, -16, 16, 18, 3);
+
+    // 3 Visible Mesh Lunar Wheels (6-Wheel Chassis)
+    [-24, 0, 24].forEach((wx) => {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(wx, 12, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(wx, 12, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
   /* =========================================================
-     SCENE 0: BOOK 4 COVER (Glowing Moon City & Supply Shuttles)
+     SCENE 0: BOOK 4 COVER (South Pole Moon City & Supply Shuttles)
      ========================================================= */
   scenes[0] = (function () {
-    const stars = makeStars(100);
+    const stars = G.makeSpectralStars(125, 600, 440, 400);
     let shuttles = [];
     let sparks = [];
 
     function spawnShuttle(tx, ty) {
-      const targetX = Math.max(95, Math.min(505, tx || 220 + Math.random() * 220));
+      const targetX = Math.max(95, Math.min(505, tx || 210 + Math.random() * 210));
       shuttles.push({
-        x: 78,
-        y: 92,
+        x: 92,
+        y: 96,
         tx: targetX,
-        ty: Math.min(315, Math.max(260, ty || 295)),
+        ty: Math.min(310, Math.max(255, ty || 292)),
         prog: 0
       });
     }
@@ -61,7 +79,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         shuttles = [];
         sparks = [];
         spawnShuttle(300, 290);
-        helpers.setBadge("🏙️ Tap the sky to fly supply shuttles to the Moon City!");
+        helpers.setBadge("🏙️ Tap the sky to launch supply shuttles from Earth to the Moon City!");
         helpers.setControls([
           {
             label: "🚀 Send Supply Shuttle",
@@ -82,12 +100,12 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           sh.prog += dt * 0.48;
           if (sh.prog >= 1 && !sh.landed) {
             sh.landed = true;
-            for (let i = 0; i < 12; i++) {
-              const ang = (Math.PI * 2 * i) / 12;
+            for (let i = 0; i < 14; i++) {
+              const ang = (Math.PI * 2 * i) / 14;
               sparks.push({
                 x: sh.tx,
                 y: sh.ty,
-                vx: Math.cos(ang) * (45 + Math.random() * 45),
+                vx: Math.cos(ang) * (45 + Math.random() * 48),
                 vy: Math.sin(ang) * (35 + Math.random() * 35) - 18,
                 life: 1
               });
@@ -99,135 +117,119 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         sparks.forEach((sp) => {
           sp.x += sp.vx * dt;
           sp.y += sp.vy * dt;
-          sp.life -= dt * 1.3;
+          sp.life -= dt * 1.25;
         });
         sparks = sparks.filter((sp) => sp.life > 0);
       },
       draw(ctx, w, h, t) {
-        drawStarryBg(ctx, w, h, t, stars, "#040a1d", "#0b2538");
+        G.drawDeepSpace(ctx, w, h, t, stars, {
+          top: "#02050f",
+          mid: "#050d21",
+          bottom: "#0b1c36"
+        });
 
-        // Blue Earth glowing in upper-left sky
-        const eG = ctx.createRadialGradient(78, 86, 8, 86, 94, 46);
-        eG.addColorStop(0, "#67e8f9");
-        eG.addColorStop(0.65, "#2563eb");
-        eG.addColorStop(1, "#0f172a");
-        ctx.fillStyle = eG;
-        ctx.beginPath();
-        ctx.arc(86, 94, 44, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#34d399";
-        ctx.beginPath();
-        ctx.ellipse(76, 86, 15, 11, 0.2, 0, Math.PI * 2);
-        ctx.ellipse(100, 106, 12, 8, -0.3, 0, Math.PI * 2);
-        ctx.fill();
+        // Photorealistic Blue Marble Earth Hanging Over Lunar City
+        G.drawEarthNASA(ctx, 90, 96, 44, t, {
+          rot: t * 0.08,
+          lightAngle: -Math.PI * 0.72,
+          nightShadow: true,
+          cityLights: true
+        });
+        G.drawLensFlare(ctx, 64, 74, 48, "rgba(120, 205, 255, 0.32)");
 
-        // Moon Horizon
-        const ground = ctx.createLinearGradient(0, 290, 0, h);
-        ground.addColorStop(0, "#94a3b8");
-        ground.addColorStop(1, "#475569");
-        ctx.fillStyle = ground;
-        ctx.beginPath();
-        ctx.moveTo(0, 325);
-        ctx.quadraticCurveTo(180, 282, 340, 306);
-        ctx.quadraticCurveTo(485, 286, 600, 320);
-        ctx.lineTo(600, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
+        // Sunlit LRO South Pole Crater Terrain
+        G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 312 });
 
-        // Glowing Bio-Domes & Solar Towers on Horizon
+        // Pressurized Connecting Tunnels
+        const tunG = ctx.createLinearGradient(0, 298, 0, 312);
+        tunG.addColorStop(0, "#f1f5f9");
+        tunG.addColorStop(1, "#64748b");
+        ctx.fillStyle = tunG;
+        ctx.fillRect(175, 299, 250, 12);
+
+        // 3 Geodesic Pressurized Habitat & Bio-Domes
         const domes = [
-          { x: 180, y: 312, r: 44, tint: "rgba(52, 211, 153, 0.42)" },
-          { x: 300, y: 312, r: 62, tint: "rgba(56, 189, 248, 0.44)" },
-          { x: 425, y: 312, r: 46, tint: "rgba(250, 204, 21, 0.36)" }
+          { x: 180, y: 312, r: 44, tint: "rgba(52, 211, 153, 0.42)", rim: "#6ee7b7" },
+          { x: 300, y: 312, r: 62, tint: "rgba(56, 189, 248, 0.44)", rim: "#bae6fd" },
+          { x: 425, y: 312, r: 46, tint: "rgba(250, 204, 21, 0.36)", rim: "#fde047" }
         ];
-        // Connecting Pressurized Tunnels
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillRect(180, 300, 245, 12);
 
         for (const d of domes) {
-          const glow = ctx.createRadialGradient(d.x, d.y - 10, 8, d.x, d.y - 10, d.r * 1.4);
+          const glow = ctx.createRadialGradient(d.x, d.y - 12, 8, d.x, d.y - 12, d.r * 1.45);
           glow.addColorStop(0, d.tint);
           glow.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(d.x, d.y - 10, d.r * 1.4, 0, Math.PI * 2);
+          ctx.arc(d.x, d.y - 12, d.r * 1.45, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "rgba(186, 230, 253, 0.32)";
-          ctx.strokeStyle = "#e2e8f0";
-          ctx.lineWidth = 2.5;
+          ctx.fillStyle = "rgba(186, 230, 253, 0.28)";
+          ctx.strokeStyle = d.rim;
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r, Math.PI, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // Mini glowing city windows inside dome
-          ctx.fillStyle = "#ffe066";
-          for (let wx = -d.r * 0.5; wx <= d.r * 0.5; wx += 14) {
-            ctx.fillRect(d.x + wx - 4, d.y - 18, 7, 12);
+          // Geodesic structural ribs
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(d.x, d.y, d.r * 0.45, d.r, 0, Math.PI, 0);
+          ctx.stroke();
+
+          // Illuminated interior city windows
+          ctx.fillStyle = "#fde047";
+          for (let wx = -d.r * 0.48; wx <= d.r * 0.48; wx += 14) {
+            ctx.fillRect(d.x + wx - 3.5, d.y - 17, 7, 11);
           }
         }
 
-        // Solar Wing Towers on Left & Right
-        [82, 518].forEach((sx) => {
+        // Tall Sunlit Solar Array Towers on Crater Rim
+        [78, 522].forEach((sx) => {
           ctx.fillStyle = "#cbd5e1";
-          ctx.fillRect(sx - 3, 258, 6, 62);
-          ctx.fillStyle = "#1d4ed8";
-          ctx.strokeStyle = "#93c5fd";
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(sx - 28, 264, 56, 20);
-          ctx.strokeRect(sx - 28, 264, 56, 20);
+          ctx.fillRect(sx - 3, 256, 6, 62);
+          G.drawSolarPanel(ctx, sx - 28, 260, 56, 22, 5, 2);
         });
 
-        // Animated Supply Shuttles flying curved trajectory from Earth to Moon City
+        // Curved Earth-to-Moon Supply Shuttles
         for (const sh of shuttles) {
           const p = Math.min(1, sh.prog);
           const x = sh.x + (sh.tx - sh.x) * p;
           const arcY = Math.sin(p * Math.PI) * -95;
           const y = sh.y + (sh.ty - sh.y) * p + arcY;
 
-          // Dashed trajectory arc
-          ctx.strokeStyle = "rgba(125, 249, 255, 0.35)";
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.4)";
           ctx.setLineDash([5, 5]);
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(sh.x, sh.y);
-          ctx.quadraticCurveTo((sh.x + sh.tx) / 2, Math.min(sh.y, sh.ty) - 90, x, y);
+          ctx.quadraticCurveTo((sh.x + sh.tx) / 2, Math.min(sh.y, sh.ty) - 92, x, y);
           ctx.stroke();
           ctx.setLineDash([]);
 
           ctx.save();
           ctx.translate(x, y);
-          ctx.rotate(Math.atan2(sh.ty - sh.y, sh.tx - sh.x) * 0.55);
-          ctx.font = "24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("🚀", 0, 0);
+          ctx.rotate(Math.atan2(sh.ty - sh.y, sh.tx - sh.x) * 0.65 + Math.PI * 0.35);
+          G.drawISROLVM3(ctx, 0, 0, 0.28, 0.7, t);
           ctx.restore();
         }
 
         for (const sp of sparks) {
-          ctx.fillStyle = `rgba(255, 224, 102, ${sp.life})`;
+          ctx.fillStyle = `rgba(253, 224, 71, ${sp.life})`;
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 3, 0, Math.PI * 2);
+          ctx.arc(sp.x, sp.y, 2.8, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Animated Pressurized Rover cruising across bottom road
-        const rx = ((t * 48) % 680) - 40;
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.roundRect(rx, 344, 42, 18, 7);
-        ctx.fill();
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(rx + 26, 348, 12, 8);
-        ctx.fillStyle = "#1e293b";
-        [rx + 9, rx + 21, rx + 33].forEach((wx) => {
-          ctx.beginPath();
-          ctx.arc(wx, 365, 5, 0, Math.PI * 2);
-          ctx.fill();
+        // Pressurized Lunar Cruiser patrolling the foreground road
+        const rx = ((t * 48) % 690) - 45;
+        drawPressurizedRover(ctx, rx, 356, 0.65, "#34d399");
+
+        G.drawTelemetryHUD(ctx, w, h, {
+          tag: "SOUTH POLE BASE • 2035+",
+          accent: "rgba(52, 211, 153, 0.62)"
         });
       },
       onPointerDown(x, y, helpers) {
@@ -238,39 +240,39 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
   })();
 
   /* =========================================================
-     SCENE 1: TODAY'S SPACE CITY TECH (5 Interactive Breakthroughs)
+     SCENE 1: TODAY'S SPACE CITY TECH (5 Real Engineering Labs)
      ========================================================= */
   scenes[1] = (function () {
-    const stars = makeStars(80);
+    const stars = G.makeSpectralStars(110, 600, 440, 401);
     const techs = [
       {
         id: "docking",
         btn: "🔗 Space Docking",
-        badge: "🔗 Space Docking: Snapping Station Modules Together in Orbit!",
-        caption: "ISRO's SpaDeX proved autonomous docking—how future orbital cities snap together!"
+        badge: "🔗 ISRO SpaDeX Docking: Snapping Station Modules Together in Orbit!",
+        caption: "ISRO's SpaDeX validated autonomous docking—how future orbital cities snap together!"
       },
       {
         id: "bricks",
         btn: "🧱 3D Moon Bricks",
-        badge: "🧱 3D-Printed Regolith: Melting Moon Dust Into Thick Roofs!",
-        caption: "Giant robot printers melt local lunar soil into radiation-proof arches!"
+        badge: "🧱 3D-Printed Regolith: Laser-Melting Moon Dust Into Thick Roofs!",
+        caption: "Robotic solar/laser printers sinter local lunar soil into radiation-proof arches!"
       },
       {
         id: "farm",
         btn: "🌱 Hydroponics",
-        badge: "🌱 Hydroponic Space Farms: Fresh Veggies & Oxygen Without Soil!",
-        caption: "Glowing LED lights & nutrient water mist grow crisp lettuce, spinach & tomatoes!"
+        badge: "🌱 Hydroponic Bio-Pods: Fresh Veggies & Oxygen Without Soil!",
+        caption: "Magenta LED grow lights & nutrient water mist grow crisp lettuce & tomatoes!"
       },
       {
         id: "water",
         btn: "🧊 Ice & Recycling",
-        badge: "🧊 South Pole Water Ice + 95% Closed-Loop Recycling!",
-        caption: "Robots mine crater ice for drinking, air & rocket fuel—recycling >95% of every drop!"
+        badge: "🧊 South Pole Water Ice Drill + 95% Closed-Loop Recycling!",
+        caption: "Robots mine crater ice for drinking, oxygen & rocket fuel—recycling >95% of water!"
       },
       {
         id: "power",
         btn: "⚛️ Night Power",
-        badge: "⚛️ Compact Nuclear Power: Staying Warm Through 14-Day Lunar Nights!",
+        badge: "⚛️ Fission Surface Power: Staying Warm Through 14-Day Lunar Nights!",
         caption: "When sunlight vanishes for 14 freezing days, compact nuclear cores keep cities glowing!"
       }
     ];
@@ -300,83 +302,82 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
       update() {},
       draw(ctx, w, h, t) {
         const cur = techs[idx];
-        drawStarryBg(ctx, w, h, t, stars, "#050b1f", "#102344");
+        G.drawDeepSpace(ctx, w, h, t, stars, {
+          top: "#020510",
+          mid: "#061028",
+          bottom: "#0d1c3d"
+        });
 
         if (cur.id === "docking") {
-          // Two SpaDeX-style satellites sliding together and docking smoothly
-          const gap = Math.max(0, Math.abs(Math.sin(t * 0.7)) * 145 - 12);
+          // Orbital Earth Limb Beneath SpaDeX Satellites
+          G.drawEarthNASA(ctx, 300, 625, 340, t, { rot: t * 0.04, lightAngle: -Math.PI * 0.72 });
+
+          const gap = Math.max(0, Math.abs(Math.sin(t * 0.68)) * 140 - 12);
           const locked = gap <= 2;
 
-          // Left Chaser Craft
+          // Left ISRO SpaDeX Chaser Satellite (SDX01)
           ctx.save();
-          ctx.translate(250 - gap * 0.5, 210);
-          ctx.fillStyle = "#1d4ed8";
-          ctx.fillRect(-35, -88, 22, 66);
-          ctx.fillRect(-35, 22, 22, 66);
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.roundRect(-45, -26, 70, 52, 8);
-          ctx.fill();
+          ctx.translate(248 - gap * 0.5, 204);
+          G.drawSolarPanel(ctx, -38, -88, 22, 62, 2, 5);
+          G.drawSolarPanel(ctx, -38, 26, 22, 62, 2, 5);
+          G.drawGoldFoil(ctx, -46, -26, 70, 52, 7);
           ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(25, -14, 18, 28);
+          ctx.fillRect(24, -14, 18, 28);
           ctx.restore();
 
-          // Right Target Module
+          // Right Target Satellite (SDX02)
           ctx.save();
-          ctx.translate(350 + gap * 0.5, 210);
-          ctx.fillStyle = "#1d4ed8";
-          ctx.fillRect(13, -88, 22, 66);
-          ctx.fillRect(13, 22, 22, 66);
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.roundRect(-25, -28, 72, 56, 8);
-          ctx.fill();
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(-43, -14, 18, 28);
+          ctx.translate(352 + gap * 0.5, 204);
+          G.drawSolarPanel(ctx, 16, -88, 22, 62, 2, 5);
+          G.drawSolarPanel(ctx, 16, 26, 22, 62, 2, 5);
+          G.drawGoldFoil(ctx, -24, -26, 70, 52, 7);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(-42, -14, 18, 28);
           ctx.restore();
 
-          // Alignment laser / Lock glow
           if (!locked) {
             ctx.strokeStyle = "#34d399";
             ctx.setLineDash([6, 6]);
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
-            ctx.moveTo(294 - gap * 0.5, 210);
-            ctx.lineTo(306 + gap * 0.5, 210);
+            ctx.moveTo(290 - gap * 0.5, 204);
+            ctx.lineTo(310 + gap * 0.5, 204);
             ctx.stroke();
             ctx.setLineDash([]);
           } else {
-            ctx.fillStyle = "#ffe066";
-            ctx.font = "700 18px Fredoka, sans-serif";
+            G.drawLensFlare(ctx, 300, 204, 48, "rgba(52, 211, 153, 0.75)");
+            ctx.fillStyle = "#fde047";
+            ctx.font = "700 17px Fredoka, sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("✨ DOCKED & LOCKED! ✨", 300, 120);
+            ctx.fillText("✨ HARD-DOCKED & LOCKED! ✨", 300, 108);
           }
         } else if (cur.id === "bricks") {
-          // 3D Regolith Printer melting Moon dust layer by layer into an arch
-          ctx.fillStyle = "#64748b";
-          ctx.fillRect(0, 325, w, 115);
+          G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 320 });
 
-          const layers = Math.floor(((t * 2.2) % 8) + 1);
+          const layers = Math.floor(((t * 2.1) % 8) + 1);
           for (let i = 0; i < layers; i++) {
             const ly = 320 - i * 16;
-            const lw = 190 - i * 16;
-            ctx.fillStyle = i % 2 === 0 ? "#cbd5e1" : "#94a3b8";
-            ctx.strokeStyle = "#475569";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(300 - lw / 2, ly - 14, lw, 14, 4);
+            const lw = 192 - i * 16;
+            const lg = ctx.createLinearGradient(300 - lw / 2, ly - 14, 300 + lw / 2, ly);
+            lg.addColorStop(0, i % 2 === 0 ? "#cbd5e1" : "#94a3b8");
+            lg.addColorStop(1, "#475569");
+            ctx.fillStyle = lg;
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 1.6;
+            G.roundRectPath(ctx, 300 - lw / 2, ly - 14, lw, 14, 4);
             ctx.fill();
             ctx.stroke();
           }
 
-          // Robotic Printer Arm + Glowing Sintering Laser
-          const headX = 300 + Math.sin(t * 5) * 65;
+          // Robotic Sintering Gantry Arm + High-Energy Laser
+          const headX = 300 + Math.sin(t * 4.8) * 62;
           const headY = 320 - layers * 16 - 24;
           ctx.strokeStyle = "#f59e0b";
           ctx.lineWidth = 7;
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(110, 325);
-          ctx.lineTo(135, 130);
+          ctx.moveTo(108, 326);
+          ctx.lineTo(132, 128);
           ctx.lineTo(headX, headY);
           ctx.stroke();
 
@@ -386,168 +387,143 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.moveTo(headX, headY + 6);
           ctx.lineTo(headX, headY + 26);
           ctx.stroke();
-          ctx.fillStyle = "#ffe066";
-          ctx.beginPath();
-          ctx.arc(headX, headY + 26, 6 + Math.sin(t * 16) * 2, 0, Math.PI * 2);
-          ctx.fill();
+          G.drawLensFlare(ctx, headX, headY + 26, 22, "rgba(255, 224, 102, 0.85)");
         } else if (cur.id === "farm") {
-          // Glowing Hydroponics Pod
-          ctx.fillStyle = "#141d3d";
-          ctx.beginPath();
-          ctx.roundRect(95, 76, 410, 290, 22);
+          // Pressurized Hydroponic Growth Chamber
+          ctx.fillStyle = "#0d1633";
+          G.roundRectPath(ctx, 92, 68, 416, 292, 20);
           ctx.fill();
           ctx.strokeStyle = "#c084fc";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.6;
           ctx.stroke();
 
-          // 3 Illuminated Hydroponic Shelves
-          [145, 225, 305].forEach((sy, row) => {
-            // Magenta Grow LED Glow
+          [138, 218, 298].forEach((sy, row) => {
             const led = ctx.createLinearGradient(0, sy - 46, 0, sy);
-            led.addColorStop(0, "rgba(232, 121, 249, 0.5)");
+            led.addColorStop(0, "rgba(232, 121, 249, 0.52)");
             led.addColorStop(1, "rgba(232, 121, 249, 0)");
             ctx.fillStyle = led;
-            ctx.fillRect(125, sy - 46, 350, 46);
+            ctx.fillRect(122, sy - 46, 356, 46);
 
             ctx.fillStyle = "#f0abfc";
-            ctx.fillRect(130, sy - 48, 340, 5);
-
-            // Water Channel Tray
+            ctx.fillRect(126, sy - 48, 348, 5);
             ctx.fillStyle = "#0ea5e9";
-            ctx.fillRect(130, sy, 340, 14);
+            ctx.fillRect(126, sy, 348, 13);
 
-            // Sprouting Veggies
             const plants = row === 0 ? "🥬" : row === 1 ? "🍅" : "🌿";
             ctx.font = "28px sans-serif";
             ctx.textAlign = "center";
-            for (let px = 165; px <= 435; px += 54) {
+            for (let px = 162; px <= 438; px += 55) {
               ctx.fillText(plants, px, sy - 4 + Math.sin(t * 2 + px) * 2);
             }
           });
         } else if (cur.id === "water") {
-          // Shadowed Crater Ice Drill -> Purifier -> 95% Recycling Loop
-          ctx.fillStyle = "#1e293b";
+          G.drawSurfaceTerrain(ctx, w, h, "moonNight", { horizonY: 282 });
+
+          // Shadowed South Pole Water Ice Vein
+          const iceG = ctx.createRadialGradient(228, 340, 8, 228, 340, 78);
+          iceG.addColorStop(0, "#e0f2fe");
+          iceG.addColorStop(0.55, "#38bdf8");
+          iceG.addColorStop(1, "rgba(14, 165, 233, 0)");
+          ctx.fillStyle = iceG;
           ctx.beginPath();
-          ctx.moveTo(0, 270);
-          ctx.lineTo(150, 345);
-          ctx.lineTo(310, 345);
-          ctx.lineTo(420, 285);
-          ctx.lineTo(600, 290);
-          ctx.lineTo(600, h);
-          ctx.lineTo(0, h);
-          ctx.closePath();
+          ctx.ellipse(228, 340, 78, 22, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Glowing Blue Ice Pocket inside Crater
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.ellipse(230, 340, 75, 22, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Drill Rig
-          ctx.fillStyle = "#f59e0b";
-          ctx.fillRect(202, 235, 56, 38);
+          // Gold-Foil Robotic Ice Extractor Rig
+          G.drawGoldFoil(ctx, 198, 232, 60, 40, 6);
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.moveTo(230, 273);
-          ctx.lineTo(230, 338);
+          ctx.moveTo(228, 272);
+          ctx.lineTo(228, 338);
           ctx.stroke();
 
-          // Animated Water Drops Flowing Into Recycler Tank
           ctx.strokeStyle = "#38bdf8";
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.moveTo(258, 254);
-          ctx.lineTo(410, 254);
+          ctx.moveTo(258, 252);
+          ctx.lineTo(410, 252);
           ctx.stroke();
 
-          const dropX = 265 + ((t * 95) % 135);
+          const dropX = 266 + ((t * 95) % 136);
           ctx.fillStyle = "#bae6fd";
           ctx.beginPath();
-          ctx.arc(dropX, 254, 6, 0, Math.PI * 2);
+          ctx.arc(dropX, 252, 6, 0, Math.PI * 2);
           ctx.fill();
 
-          // 95% Recycler Unit
-          ctx.fillStyle = "#0369a1";
+          // 95% ECLSS Water & Oxygen Recycler
+          ctx.fillStyle = "#0c4a6e";
           ctx.strokeStyle = "#7dd3fc";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.roundRect(410, 180, 120, 125, 16);
+          ctx.lineWidth = 2.6;
+          G.roundRectPath(ctx, 410, 178, 124, 124, 16);
           ctx.fill();
           ctx.stroke();
-
           ctx.fillStyle = "#ffffff";
           ctx.font = "700 22px Fredoka, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("♻️ 95%", 470, 234);
+          ctx.fillText("♻️ 95%", 472, 232);
           ctx.font = "700 13px Nunito, sans-serif";
-          ctx.fillText("Clean Water", 470, 258);
-          ctx.fillText("& Oxygen!", 470, 276);
+          ctx.fillText("Clean Water", 472, 256);
+          ctx.fillText("& Oxygen!", 472, 274);
         } else {
-          // Freezing 14-Day Lunar Night vs Warm Nuclear Core
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(0, 315, w, 125);
+          // Freezing 14-Day Lunar Night Surface
+          G.drawSurfaceTerrain(ctx, w, h, "moonNight", { horizonY: 312 });
 
-          // Dim Frosted Solar Panels on Left
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(75, 245, 95, 36);
+          // Frosted Asleep Solar Array
+          G.drawSolarPanel(ctx, 72, 242, 92, 36, 5, 2);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.fillRect(72, 242, 92, 36);
           ctx.fillStyle = "#94a3b8";
-          ctx.font = "700 12px Fredoka, sans-serif";
+          ctx.font = "700 11.5px Fredoka, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("🌑 Solar Asleep", 122, 232);
-          ctx.fillText("(14-Day Night)", 122, 300);
+          ctx.fillText("🌑 Solar Asleep", 118, 230);
+          ctx.fillText("(14-Day Night)", 118, 296);
 
-          // Glowing Compact Nuclear Power Core in Center
-          const pulse = 56 + Math.sin(t * 4) * 8;
-          const glow = ctx.createRadialGradient(295, 268, 10, 295, 268, pulse);
+          // Glowing Compact Fission Nuclear Power Core
+          const pulse = 58 + Math.sin(t * 4) * 8;
+          const glow = ctx.createRadialGradient(294, 266, 10, 294, 266, pulse);
           glow.addColorStop(0, "rgba(52, 211, 153, 0.85)");
           glow.addColorStop(1, "rgba(52, 211, 153, 0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(295, 268, pulse, 0, Math.PI * 2);
+          ctx.arc(294, 266, pulse, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#065f46";
+          ctx.fillStyle = "#064e3b";
           ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.roundRect(262, 224, 66, 92, 12);
+          ctx.lineWidth = 2.6;
+          G.roundRectPath(ctx, 260, 222, 68, 92, 12);
           ctx.fill();
           ctx.stroke();
           ctx.font = "34px sans-serif";
-          ctx.fillText("⚛️", 295, 282);
+          ctx.fillText("⚛️", 294, 280);
 
-          // Power Cable Feeding Warm Cozy Habitat on Right
+          // Power Conduit Feeding Warm Lit Habitat Dome
           ctx.strokeStyle = "#34d399";
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(328, 292);
-          ctx.lineTo(425, 292);
+          ctx.moveTo(328, 290);
+          ctx.lineTo(422, 290);
           ctx.stroke();
 
-          ctx.fillStyle = "rgba(255, 224, 102, 0.25)";
+          ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
           ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(482, 315, 64, Math.PI, 0);
+          ctx.arc(482, 314, 62, Math.PI, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#ffe066";
+          ctx.fillStyle = "#fde047";
           ctx.font = "700 13px Fredoka, sans-serif";
-          ctx.fillText("🏠 Warm & Lit!", 482, 294);
+          ctx.fillText("🏠 Warm & Lit!", 482, 292);
         }
 
-        // Bottom Description Strip
-        ctx.fillStyle = "rgba(7, 13, 36, 0.9)";
-        ctx.fillRect(16, h - 48, w - 32, 34);
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
-        ctx.strokeRect(16, h - 48, w - 32, 34);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 12.5px Nunito, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(cur.caption, w / 2, h - 26);
+        G.drawTelemetryHUD(ctx, w, h, {
+          tag: "SPACE CITY TECH • 2026+",
+          accent: "rgba(52, 211, 153, 0.62)",
+          caption: cur.caption
+        });
       },
       onPointerDown(x, y, helpers) {
         idx = (idx + 1) % techs.length;
@@ -558,55 +534,50 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
   })();
 
   /* =========================================================
-     SCENE 2: WORLD SPACE BUILDERS (6 Global Country Plans)
+     SCENE 2: WORLD SPACE BUILDERS (6 Global Agency Programs)
      ========================================================= */
   scenes[2] = (function () {
-    const stars = makeStars(85);
+    const stars = G.makeSpectralStars(115, 600, 440, 402);
     const nations = [
       {
         id: "india",
         btn: "🇮🇳 India (BAS)",
         title: "🇮🇳 India — Bharatiya Antariksh Station",
-        badge: "🇮🇳 ISRO: 5-Module Orbital Station (1st Module ~2028) & 2047 Moon Vision!",
-        detail: "Validated space docking (SpaDeX) & robotic arm to assemble India's own orbital home!",
-        color: "#f97316",
-        emblem: "🇮🇳"
+        badge: "🇮🇳 ISRO: 5-Module Orbital Station (BAS-01 ~2028) & 2047 Moon Vision!",
+        detail: "Validated space docking (SpaDeX) & robotic arm to assemble India's orbital home!",
+        color: "#f97316"
       },
       {
         id: "usa",
         btn: "🇺🇸 USA (Artemis)",
         title: "🇺🇸 USA & Partners — Artemis Moon Base",
         badge: "🇺🇸 NASA Artemis: Building a Permanent South Pole Moon Outpost!",
-        detail: "Backed by 78 Artemis Accords nations—focused on crewed South Pole landings & base life!",
-        color: "#3b82f6",
-        emblem: "🇺🇸"
+        detail: "Backed by 78 Artemis Accords nations—focused on crewed South Pole landings!",
+        color: "#3b82f6"
       },
       {
         id: "ilrs",
         btn: "🇨🇳🇷🇺 China-Russia",
         title: "🇨🇳🇷🇺 China, Russia & 11 Partners — ILRS",
         badge: "🇨🇳🇷🇺 ILRS: Moon Soil 3D Bricks + Lunar Nuclear Power Core!",
-        detail: "Chang'e-8 will test making structures from lunar dust toward a 2035 South Pole station!",
-        color: "#ef4444",
-        emblem: "🏗️"
+        detail: "Chang'e-8 will test making structures from lunar dust toward a 2035 South Pole base!",
+        color: "#ef4444"
       },
       {
         id: "esa",
         btn: "🇪🇺 Europe (Argonaut)",
         title: "🇪🇺 Europe (ESA) — Argonaut Cargo Landers",
         badge: "🇪🇺 ESA Argonaut: Delivering 1.5 Tonnes of Cargo & Rovers to the Moon!",
-        detail: "Heavy European cargo landers will ship food, power gear & resource drills starting ~2030!",
-        color: "#0ea5e9",
-        emblem: "📦"
+        detail: "Heavy European cargo landers will ship food, power gear & drills starting ~2030!",
+        color: "#0ea5e9"
       },
       {
         id: "japan",
         btn: "🇯🇵 Japan (Cruiser)",
         title: "🇯🇵 Japan (JAXA + Toyota) — Lunar Cruiser",
         badge: "🇯🇵 Japan's Lunar Cruiser: A Pressurized Moon Camper Van!",
-        detail: "6-metre hydrogen fuel-cell rover where 2 astronauts live & explore for 30 days suit-free!",
-        color: "#ec4899",
-        emblem: "🚐"
+        detail: "6-metre hydrogen fuel-cell rover where 2 astronauts live & drive 30 days suit-free!",
+        color: "#ec4899"
       },
       {
         id: "uae",
@@ -614,8 +585,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         title: "🇦🇪 UAE (MBRSC) — Mars 2117 Vision",
         badge: "🇦🇪 UAE Mars 2117: Pioneering Closed-Loop Food, Water & Mars Habitats!",
         detail: "Extending the Mars Hope Probe through 2028 while researching sustainable Mars cities!",
-        color: "#10b981",
-        emblem: "🏜️"
+        color: "#10b981"
       }
     ];
     let idx = 0;
@@ -645,147 +615,136 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
       update() {},
       draw(ctx, w, h, t) {
         const cur = nations[idx];
-        drawStarryBg(ctx, w, h, t, stars, "#05091d", "#132245");
+        G.drawDeepSpace(ctx, w, h, t, stars, {
+          top: "#020510",
+          mid: "#061028",
+          bottom: "#0d1a3b"
+        });
 
-        // Top Nation Header Banner
-        ctx.fillStyle = "rgba(10, 18, 48, 0.85)";
-        ctx.beginPath();
-        ctx.roundRect(70, 56, 460, 42, 14);
+        // Program Title Header
+        ctx.fillStyle = "rgba(6, 12, 34, 0.86)";
+        G.roundRectPath(ctx, 72, 52, 456, 38, 12);
         ctx.fill();
         ctx.strokeStyle = cur.color;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.stroke();
-
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 16px Fredoka, sans-serif";
+        ctx.font = "700 15.5px Fredoka, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(cur.title, w / 2, 83);
+        ctx.fillText(cur.title, w / 2, 77);
 
-        // Custom Visual Showcase for Each Country Program
         if (cur.id === "india") {
-          // Earth Horizon + 5-Module Bharatiya Antariksh Station (BAS)
-          ctx.fillStyle = "#1d4ed8";
-          ctx.beginPath();
-          ctx.arc(300, 565, 275, Math.PI, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 5;
-          ctx.stroke();
+          // Photorealistic Blue Marble Earth Horizon + 5-Module Bharatiya Antariksh Station
+          G.drawEarthNASA(ctx, 300, 590, 305, t, {
+            rot: t * 0.05,
+            lightAngle: -Math.PI * 0.72,
+            nightShadow: true,
+            cityLights: true
+          });
 
           ctx.save();
-          ctx.translate(300, 215 + Math.sin(t * 2) * 5);
-          // 5 Connected Modules (Core, Lab, Crew, Docking, Truss)
-          ctx.fillStyle = "#f8fafc";
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(-110, -18, 220, 36, 12);
-          ctx.roundRect(-24, -56, 48, 112, 10);
+          ctx.translate(300, 206 + Math.sin(t * 2) * 5);
+          // 5 Cylindrical Pressurized Modules
+          const modG = ctx.createLinearGradient(0, -18, 0, 18);
+          modG.addColorStop(0, "#ffffff");
+          modG.addColorStop(0.6, "#cbd5e1");
+          modG.addColorStop(1, "#64748b");
+          ctx.fillStyle = modG;
+          G.roundRectPath(ctx, -112, -16, 224, 32, 10);
           ctx.fill();
-          ctx.stroke();
+          G.roundRectPath(ctx, -22, -56, 44, 112, 10);
+          ctx.fill();
 
-          // Indian Tricolour Band on Core Module
+          // Indian Tricolour Band on BAS Core Module
           ctx.fillStyle = "#ff9933";
-          ctx.fillRect(-18, -12, 36, 8);
+          ctx.fillRect(-18, -11, 36, 7.5);
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(-18, -4, 36, 8);
+          ctx.fillRect(-18, -3.5, 36, 7.5);
           ctx.fillStyle = "#138808";
-          ctx.fillRect(-18, 4, 36, 8);
+          ctx.fillRect(-18, 4, 36, 7.5);
 
-          // Twin Golden-Blue Solar Wings
-          [-152, 114].forEach((sx) => {
-            ctx.fillStyle = "#1e3a8a";
-            ctx.strokeStyle = "#60a5fa";
-            ctx.fillRect(sx, -68, 38, 136);
-            ctx.strokeRect(sx, -68, 38, 136);
-          });
+          // Twin Photovoltaic Solar Wings
+          G.drawSolarPanel(ctx, -156, -68, 40, 136, 4, 8);
+          G.drawSolarPanel(ctx, 116, -68, 40, 136, 4, 8);
           ctx.restore();
         } else if (cur.id === "usa") {
-          // South Pole Artemis Base + Tall Lander
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(0, 315, w, 125);
+          G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 312 });
 
-          // Tall Artemis Lunar Lander
-          ctx.fillStyle = "#f8fafc";
-          ctx.beginPath();
-          ctx.roundRect(145, 165, 52, 138, 18);
+          // Tall Artemis Starship/HLS-Style Lunar Lander
+          const lg = ctx.createLinearGradient(142, 0, 198, 0);
+          lg.addColorStop(0, "#94a3b8");
+          lg.addColorStop(0.4, "#ffffff");
+          lg.addColorStop(1, "#64748b");
+          ctx.fillStyle = lg;
+          G.roundRectPath(ctx, 145, 160, 50, 142, 22);
           ctx.fill();
           ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.moveTo(152, 300);
           ctx.lineTo(132, 326);
-          ctx.moveTo(190, 300);
-          ctx.lineTo(210, 326);
+          ctx.moveTo(188, 300);
+          ctx.lineTo(208, 326);
           ctx.stroke();
 
-          // Pressurized Artemis Base Dome + Sunlit Solar Mast
-          ctx.fillStyle = "rgba(59, 130, 246, 0.35)";
+          // Artemis South Pole Habitat Dome + Solar Tower
+          ctx.fillStyle = "rgba(59, 130, 246, 0.34)";
           ctx.strokeStyle = "#93c5fd";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(360, 315, 76, Math.PI, 0);
+          ctx.arc(360, 314, 74, Math.PI, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#ffe066";
-          ctx.fillRect(325, 275, 70, 20);
+          ctx.fillStyle = "#fde047";
+          ctx.fillRect(326, 276, 68, 18);
+          G.drawSolarPanel(ctx, 466, 240, 52, 28, 4, 2);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(490, 268, 4, 48);
         } else if (cur.id === "ilrs") {
-          // ILRS 3D-Printed Moon Soil Station + Nuclear Core
-          ctx.fillStyle = "#8c96a8";
-          ctx.fillRect(0, 315, w, 125);
-
-          // Layered Brick Base
+          G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 312 });
           for (let r = 0; r < 5; r++) {
             ctx.fillStyle = r % 2 === 0 ? "#cbd5e1" : "#94a3b8";
-            ctx.fillRect(185 + r * 10, 298 - r * 15, 160 - r * 20, 14);
+            ctx.fillRect(184 + r * 10, 298 - r * 15, 160 - r * 20, 14);
           }
-          // Glowing Lunar Nuclear Generator on Right
-          const g = ctx.createRadialGradient(445, 278, 6, 445, 278, 48);
-          g.addColorStop(0, "rgba(239, 68, 68, 0.7)");
+          const g = ctx.createRadialGradient(445, 276, 6, 445, 276, 50);
+          g.addColorStop(0, "rgba(239, 68, 68, 0.72)");
           g.addColorStop(1, "rgba(239, 68, 68, 0)");
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(445, 278, 48, 0, Math.PI * 2);
+          ctx.arc(445, 276, 50, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#7f1d1d";
           ctx.strokeStyle = "#fca5a5";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(420, 242, 50, 74, 10);
+          ctx.lineWidth = 2.4;
+          G.roundRectPath(ctx, 420, 240, 50, 74, 10);
           ctx.fill();
           ctx.stroke();
           ctx.font = "28px sans-serif";
-          ctx.fillText("⚛️", 445, 290);
+          ctx.fillText("⚛️", 445, 288);
         } else if (cur.id === "esa") {
-          // ESA Argonaut Heavy Cargo Lander Descending
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(0, 325, w, 115);
-
-          const hover = Math.sin(t * 2.5) * 14;
+          G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 320 });
+          const hover = Math.sin(t * 2.4) * 12;
           ctx.save();
-          ctx.translate(300, 232 + hover);
-          // Thruster Plume
-          ctx.fillStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.translate(300, 228 + hover);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
           ctx.beginPath();
           ctx.moveTo(-22, 42);
           ctx.lineTo(22, 42);
-          ctx.lineTo(0, 78 + Math.sin(t * 20) * 8);
+          ctx.lineTo(0, 78 + Math.sin(t * 22) * 8);
           ctx.closePath();
           ctx.fill();
-          // Cargo Box on Top
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.roundRect(-48, -54, 96, 48, 8);
+
+          ctx.fillStyle = "#0ea5e9";
+          G.roundRectPath(ctx, -48, -54, 96, 48, 8);
           ctx.fill();
           ctx.fillStyle = "#082f49";
           ctx.font = "700 13px Fredoka, sans-serif";
           ctx.fillText("1.5t CARGO", 0, -25);
-          // Descent Stage
-          ctx.fillStyle = "#f59e0b";
-          ctx.fillRect(-40, -4, 80, 44);
+
+          G.drawGoldFoil(ctx, -40, -4, 80, 44, 6);
           ctx.strokeStyle = "#e2e8f0";
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.moveTo(-38, 34);
           ctx.lineTo(-64, 68);
@@ -794,88 +753,45 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.stroke();
           ctx.restore();
         } else if (cur.id === "japan") {
-          // Japan JAXA + Toyota Pressurized Lunar Cruiser Rolling!
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(0, 320, w, 120);
-
-          const x = 185 + Math.sin(t * 1.1) * 95;
-          ctx.save();
-          ctx.translate(x, 268);
-          // Cruiser Body
-          ctx.fillStyle = "#f8fafc";
-          ctx.strokeStyle = "#ec4899";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.roundRect(0, 0, 155, 62, 18);
-          ctx.fill();
-          ctx.stroke();
-          // Big Front Panorama Cockpit Window
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.roundRect(102, 10, 42, 26, 8);
-          ctx.fill();
-          // Astronaut inside waving
-          ctx.font = "20px sans-serif";
-          ctx.fillText("🧑‍🚀", 122, 30);
-          ctx.fillStyle = "#1e293b";
-          ctx.font = "700 13px Fredoka, sans-serif";
-          ctx.fillText("LUNAR CRUISER", 54, 34);
-          // 6 Rugged Mesh Wheels
-          [22, 76, 130].forEach((wx) => {
-            ctx.fillStyle = "#334155";
-            ctx.beginPath();
-            ctx.arc(wx, 66, 17, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#cbd5e1";
-            ctx.beginPath();
-            ctx.arc(wx, 66, 7, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.restore();
+          G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 318 });
+          const x = 300 + Math.sin(t * 1.05) * 105;
+          drawPressurizedRover(ctx, x, 314, 1.55, "#ec4899");
         } else {
-          // UAE Mars 2117 Bio-Dome City on Rusty Red Mars
-          ctx.fillStyle = "#b45309";
-          ctx.fillRect(0, 308, w, 132);
+          G.drawSurfaceTerrain(ctx, w, h, "mars", { horizonY: 306 });
 
-          // Hope Probe in Orbit
+          // UAE Hope Probe Orbiting Above Mars
           ctx.save();
-          ctx.translate(470, 150 + Math.sin(t * 2) * 8);
-          ctx.fillStyle = "#f59e0b";
-          ctx.fillRect(-14, -14, 28, 28);
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(-52, -7, 36, 14);
-          ctx.fillRect(16, -7, 36, 14);
+          ctx.translate(474, 146 + Math.sin(t * 2) * 8);
+          G.drawSolarPanel(ctx, -56, -8, 38, 16, 4, 2);
+          G.drawSolarPanel(ctx, 18, -8, 38, 16, 4, 2);
+          G.drawGoldFoil(ctx, -16, -15, 32, 30, 5);
           ctx.restore();
 
-          // Cluster of Sleek Desert-to-Mars Green Domes
+          // Sleek Mars 2117 Bio-Domes
           [
-            { x: 205, r: 50 },
+            { x: 204, r: 50 },
             { x: 300, r: 72 },
-            { x: 398, r: 50 }
+            { x: 396, r: 50 }
           ].forEach((dm) => {
-            ctx.fillStyle = "rgba(16, 185, 129, 0.35)";
+            ctx.fillStyle = "rgba(16, 185, 129, 0.36)";
             ctx.strokeStyle = "#6ee7b7";
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 2.6;
             ctx.beginPath();
-            ctx.arc(dm.x, 312, dm.r, Math.PI, 0);
+            ctx.arc(dm.x, 310, dm.r, Math.PI, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
           });
           ctx.font = "28px sans-serif";
-          ctx.fillText("🌴", 274, 304);
-          ctx.fillText("🌱", 322, 304);
+          ctx.fillText("🌴", 274, 302);
+          ctx.fillText("🌱", 322, 302);
         }
 
-        // Bottom Detail Caption
-        ctx.fillStyle = "rgba(8, 12, 34, 0.9)";
-        ctx.fillRect(16, h - 48, w - 32, 34);
-        ctx.strokeStyle = cur.color;
-        ctx.strokeRect(16, h - 48, w - 32, 34);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 12.5px Nunito, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(cur.detail, w / 2, h - 26);
+        G.drawTelemetryHUD(ctx, w, h, {
+          tag: "GLOBAL SPACE AGENCIES • 2026",
+          accent: cur.color,
+          caption: cur.detail
+        });
       },
       onPointerDown(x, y, helpers) {
         idx = (idx + 1) % nations.length;
@@ -889,7 +805,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
      SCENE 3: MINI-GAME — DESIGN, LAUNCH & FIX YOUR SPACE CITY!
      ========================================================= */
   scenes[3] = (function () {
-    const stars = makeStars(85);
+    const stars = G.makeSpectralStars(115, 600, 440, 403);
     const WIN_STORE_KEY = "cosmic_book4_city_wins_v1";
 
     const MODULES = [
@@ -899,7 +815,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Habitat",
         name: "Habitat Dome",
         x: 315,
-        y: 295,
+        y: 292,
         r: 42,
         failMsg: "No pressurized home! Astronauts need a safe air-filled Habitat Dome."
       },
@@ -909,7 +825,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Solar",
         name: "Solar Farm",
         x: 105,
-        y: 225,
+        y: 222,
         r: 34,
         failMsg: "No daytime electricity! Add a Solar Farm to power lights and heaters."
       },
@@ -919,7 +835,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Night Core",
         name: "Night Power Core",
         x: 85,
-        y: 315,
+        y: 312,
         r: 34,
         failMsgMoon: "Blackout during the freezing 14-day Lunar Night! Integrate Night Power Core.",
         failMsgMars: "Solar dimmed in a Mars Dust Storm! Integrate Night Power Core."
@@ -930,7 +846,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Ice-Water",
         name: "Ice-Water Plant",
         x: 195,
-        y: 325,
+        y: 322,
         r: 34,
         failMsg: "Water tanks ran dry! Integrate an Ice-Water Plant & 95% Recycler."
       },
@@ -940,7 +856,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Bio-Farm",
         name: "Hydroponic Bio-Farm",
         x: 445,
-        y: 320,
+        y: 318,
         r: 34,
         failMsg: "Fresh food & oxygen running low! Integrate a Hydroponic Bio-Farm."
       },
@@ -950,7 +866,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "3D Shield",
         name: "3D Regolith Shield",
         x: 230,
-        y: 210,
+        y: 208,
         r: 34,
         failMsg: "Space radiation & tiny meteoroids hit the domes! Integrate a 3D Regolith Shield."
       },
@@ -960,17 +876,17 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         short: "Comms+Rover",
         name: "Comms & Rover Pad",
         x: 495,
-        y: 225,
+        y: 222,
         r: 34,
         failMsg: "Lost contact with Earth & no rescue rover! Integrate Comms & Rover Pad."
       }
     ];
 
     let world = "moon"; // moon | mars
-    let built = { hab: true, solar: true }; // Start with 2 starter modules so kids can test immediately & discover shortfalls!
+    let built = { hab: true, solar: true };
     let phase = "build"; // build | testing | shortfall | success
     let testTimer = 0;
-    let shortfalls = []; // Array of { id, icon, name, msg }
+    let shortfalls = [];
     let fireworks = [];
 
     function countBuilt() {
@@ -994,7 +910,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
     }
 
     function spawnCityFirework(x, y) {
-      const cols = ["#ffe066", "#34d399", "#38bdf8", "#f472b6", "#c084fc"];
+      const cols = ["#fde047", "#34d399", "#38bdf8", "#f472b6", "#c084fc"];
       for (let i = 0; i < 20; i++) {
         const a = (Math.PI * 2 * i) / 20;
         fireworks.push({
@@ -1041,10 +957,12 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
           if (phase === "build") {
             helpers.setBadge(
-              `🏗️ ${world === "moon" ? "Moon South Pole" : "Mars Crater"} (${builtCount}/7 Built) — Tap modules or Launch!`
+              `🏗️ ${world === "moon" ? "Moon South Pole" : "Mars Crater"} (${builtCount}/7 Built) — Build & Launch!`
             );
           } else if (phase === "shortfall") {
-            helpers.setBadge(`🛠️ ${shortfalls.length} Shortfall${shortfalls.length > 1 ? "s" : ""} Found! Integrate missing systems & Re-Test!`);
+            helpers.setBadge(
+              `🛠️ ${shortfalls.length} Shortfall${shortfalls.length > 1 ? "s" : ""} Found! Integrate ⚠️ systems & Re-Test!`
+            );
           } else if (phase === "success") {
             helpers.setBadge(`🏆 100% Self-Sustaining ${world === "moon" ? "Moon" : "Mars"} Space City!`);
           }
@@ -1195,48 +1113,36 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
         // Sky
         if (isMoon) {
-          drawStarryBg(ctx, w, h, t, stars, isNightTest ? "#01030b" : "#04091b", isNightTest ? "#060c1f" : "#112242");
+          G.drawDeepSpace(ctx, w, h, t, stars, {
+            top: isNightTest ? "#010208" : "#020512",
+            mid: isNightTest ? "#030714" : "#071029",
+            bottom: isNightTest ? "#081024" : "#0f1e40"
+          });
         } else {
-          drawStarryBg(ctx, w, h, t, stars, isNightTest ? "#2b1206" : "#1a0a12", isNightTest ? "#7c2d12" : "#5c2416");
+          G.drawDeepSpace(ctx, w, h, t, stars, {
+            top: isNightTest ? "#1f0b04" : "#12060c",
+            mid: isNightTest ? "#4a1b0a" : "#301212",
+            bottom: isNightTest ? "#7c2d12" : "#5c2416",
+            milkyWay: false
+          });
         }
 
-        // Distant Sun (dims during lunar night or Mars dust storm!)
+        // Distant Sun (dims during 14-day lunar night or Mars dust storm!)
         if (!isNightTest) {
-          const sunG = ctx.createRadialGradient(520, 88, 6, 520, 88, 46);
-          sunG.addColorStop(0, "#fffbe0");
-          sunG.addColorStop(0.55, "#ffb800");
-          sunG.addColorStop(1, "rgba(255, 160, 0, 0)");
-          ctx.fillStyle = sunG;
-          ctx.beginPath();
-          ctx.arc(520, 88, 46, 0, Math.PI * 2);
-          ctx.fill();
+          G.drawSunSDO(ctx, 522, 86, 22, t, { coronaScale: 2.3, streamers: false });
         }
 
-        // Planetary Surface Terrain
-        const terr = ctx.createLinearGradient(0, 180, 0, h);
-        if (isMoon) {
-          terr.addColorStop(0, isNightTest ? "#334155" : "#94a3b8");
-          terr.addColorStop(1, isNightTest ? "#1e293b" : "#475569");
-        } else {
-          terr.addColorStop(0, "#c2410c");
-          terr.addColorStop(1, "#7c2d12");
-        }
-        ctx.fillStyle = terr;
-        ctx.beginPath();
-        ctx.moveTo(0, 200);
-        ctx.quadraticCurveTo(180, 175, 340, 194);
-        ctx.quadraticCurveTo(490, 176, 600, 198);
-        ctx.lineTo(600, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
+        // Photorealistic Planetary Surface Terrain
+        G.drawSurfaceTerrain(ctx, w, h, isMoon ? (isNightTest ? "moonNight" : "moon") : "mars", {
+          horizonY: 196
+        });
 
-        // Connecting Power & Pipe Lines between built modules and Center Habitat
+        // Connecting Power & Pipe Conduits
         const habMod = MODULES[0];
         if (built.hab) {
           MODULES.slice(1).forEach((m) => {
             if (built[m.id]) {
-              ctx.strokeStyle = isNightTest && !built.power ? "rgba(239, 68, 68, 0.5)" : "rgba(52, 211, 153, 0.55)";
+              ctx.strokeStyle = isNightTest && !built.power ? "rgba(239, 68, 68, 0.58)" : "rgba(52, 211, 153, 0.6)";
               ctx.lineWidth = 3;
               ctx.beginPath();
               ctx.moveTo(habMod.x, habMod.y);
@@ -1248,23 +1154,22 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
         const missingIds = new Set(shortfalls.map((s) => s.id));
 
-        // Draw All 7 Blueprint Pads & Built City Structures
+        // 7 Blueprint Surface Pads & High-Detail Hardware Modules
         for (const m of MODULES) {
           const isBuilt = !!built[m.id];
           const isMissing = missingIds.has(m.id);
 
-          // Ground Pad Circle
           ctx.fillStyle = isBuilt
-            ? "rgba(16, 185, 129, 0.25)"
+            ? "rgba(16, 185, 129, 0.24)"
             : isMissing
-            ? `rgba(239, 68, 68, ${0.28 + 0.22 * Math.sin(t * 7)})`
+            ? `rgba(239, 68, 68, ${(0.28 + 0.22 * Math.sin(t * 7)).toFixed(2)})`
             : "rgba(15, 23, 42, 0.45)";
           ctx.strokeStyle = isBuilt
             ? "#34d399"
             : isMissing
             ? "#fb923c"
             : "rgba(203, 213, 225, 0.55)";
-          ctx.lineWidth = isMissing ? 3 : 2;
+          ctx.lineWidth = isMissing ? 3 : 1.8;
           ctx.setLineDash(isBuilt ? [] : [5, 4]);
           ctx.beginPath();
           ctx.ellipse(m.x, m.y + 10, m.r, m.r * 0.46, 0, 0, Math.PI * 2);
@@ -1274,9 +1179,8 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
           if (isBuilt) {
             if (m.id === "hab") {
-              // Main Habitat Dome
               const domeLit = !(isNightTest && !built.power);
-              ctx.fillStyle = domeLit ? "rgba(56, 189, 248, 0.45)" : "rgba(30, 41, 59, 0.7)";
+              ctx.fillStyle = domeLit ? "rgba(56, 189, 248, 0.44)" : "rgba(30, 41, 59, 0.72)";
               ctx.strokeStyle = "#e2e8f0";
               ctx.lineWidth = 2.5;
               ctx.beginPath();
@@ -1284,24 +1188,23 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               ctx.closePath();
               ctx.fill();
               ctx.stroke();
-              ctx.fillStyle = domeLit ? "#ffe066" : "#475569";
+              ctx.fillStyle = domeLit ? "#fde047" : "#475569";
               ctx.fillRect(m.x - 18, m.y - 10, 12, 12);
               ctx.fillRect(m.x + 6, m.y - 10, 12, 12);
 
-              // If 3D Regolith Shield is built, draw glowing armor arch over Habitat!
               if (built.shield) {
-                ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+                ctx.strokeStyle = "rgba(250, 204, 21, 0.88)";
                 ctx.lineWidth = 6;
                 ctx.beginPath();
                 ctx.arc(m.x, m.y + 8, 46, Math.PI, 0);
                 ctx.stroke();
               }
             } else if (m.id === "solar") {
-              ctx.fillStyle = isNightTest ? "#334155" : "#1d4ed8";
-              ctx.strokeStyle = "#93c5fd";
-              ctx.lineWidth = 1.8;
-              ctx.fillRect(m.x - 28, m.y - 16, 56, 20);
-              ctx.strokeRect(m.x - 28, m.y - 16, 56, 20);
+              G.drawSolarPanel(ctx, m.x - 28, m.y - 16, 56, 20, 5, 2);
+              if (isNightTest) {
+                ctx.fillStyle = "rgba(15, 23, 42, 0.62)";
+                ctx.fillRect(m.x - 28, m.y - 16, 56, 20);
+              }
               ctx.fillStyle = "#cbd5e1";
               ctx.fillRect(m.x - 3, m.y + 4, 6, 10);
             } else if (m.id === "power") {
@@ -1312,11 +1215,10 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               ctx.beginPath();
               ctx.arc(m.x, m.y - 6, 30, 0, Math.PI * 2);
               ctx.fill();
-              ctx.fillStyle = "#065f46";
+              ctx.fillStyle = "#064e3b";
               ctx.strokeStyle = "#34d399";
               ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.roundRect(m.x - 16, m.y - 24, 32, 34, 6);
+              G.roundRectPath(ctx, m.x - 16, m.y - 24, 32, 34, 6);
               ctx.fill();
               ctx.stroke();
               ctx.font = "20px sans-serif";
@@ -1326,17 +1228,16 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               ctx.fillStyle = "#0284c7";
               ctx.strokeStyle = "#7dd3fc";
               ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.roundRect(m.x - 18, m.y - 22, 36, 32, 8);
+              G.roundRectPath(ctx, m.x - 18, m.y - 22, 36, 32, 8);
               ctx.fill();
               ctx.stroke();
               ctx.font = "20px sans-serif";
               ctx.textAlign = "center";
               ctx.fillText("🧊", m.x, m.y + 1);
             } else if (m.id === "farm") {
-              ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
+              ctx.fillStyle = "rgba(16, 185, 129, 0.42)";
               ctx.strokeStyle = "#e879f9";
-              ctx.lineWidth = 2.5;
+              ctx.lineWidth = 2.4;
               ctx.beginPath();
               ctx.arc(m.x, m.y + 8, 28, Math.PI, 0);
               ctx.closePath();
@@ -1346,11 +1247,8 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               ctx.textAlign = "center";
               ctx.fillText("🌱", m.x, m.y + 2);
             } else if (m.id === "shield") {
-              ctx.fillStyle = "#f59e0b";
-              ctx.beginPath();
-              ctx.roundRect(m.x - 18, m.y - 18, 36, 26, 6);
-              ctx.fill();
-              ctx.font = "20px sans-serif";
+              G.drawGoldFoil(ctx, m.x - 18, m.y - 18, 36, 26, 6);
+              ctx.font = "19px sans-serif";
               ctx.textAlign = "center";
               ctx.fillText("🛡️", m.x, m.y + 2);
             } else if (m.id === "comms") {
@@ -1360,46 +1258,44 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               ctx.moveTo(m.x, m.y + 8);
               ctx.lineTo(m.x, m.y - 20);
               ctx.stroke();
-              ctx.font = "22px sans-serif";
-              ctx.textAlign = "center";
-              ctx.fillText("📡", m.x, m.y - 14);
+              ctx.fillStyle = "#f8fafc";
+              ctx.beginPath();
+              ctx.ellipse(m.x, m.y - 22, 16, 7, -0.3, 0, Math.PI * 2);
+              ctx.fill();
             }
           } else {
             ctx.font = "20px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillStyle = isMissing ? "#ffe066" : "rgba(255,255,255,0.65)";
+            ctx.fillStyle = isMissing ? "#fde047" : "rgba(255,255,255,0.68)";
             ctx.fillText(isMissing ? "⚠️" : "+", m.x, m.y + 14);
           }
 
-          // Pad Label
           ctx.fillStyle = isMissing ? "#fde047" : "#ffffff";
           ctx.font = "700 10.5px Fredoka, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(`${m.icon} ${m.short}`, m.x, m.y + 34);
         }
 
-        // Animated Pressurized Rover on Success or when Comms+Rover is Built!
+        // Animated Pressurized Rover cruising when Comms+Rover Pad is built!
         if (built.comms && (phase === "success" || phase === "build")) {
           const rx = 120 + ((t * 42) % 360);
-          ctx.font = "22px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("🚐", rx, 376);
+          drawPressurizedRover(ctx, rx, 372, 0.56, "#38bdf8");
         }
 
-        // Stage 1 Scan Sweep Beam
+        // Stage 1 Diagnostic Scan Beam
         if (phase === "testing" && testTimer < 1.5) {
           const sx = (testTimer / 1.5) * w;
-          const beam = ctx.createLinearGradient(sx - 40, 0, sx + 10, 0);
+          const beam = ctx.createLinearGradient(sx - 42, 0, sx + 10, 0);
           beam.addColorStop(0, "rgba(52, 211, 153, 0)");
-          beam.addColorStop(1, "rgba(52, 211, 153, 0.5)");
+          beam.addColorStop(1, "rgba(52, 211, 153, 0.52)");
           ctx.fillStyle = beam;
-          ctx.fillRect(sx - 40, 0, 50, h);
+          ctx.fillRect(sx - 42, 0, 52, h);
         }
 
         // Stage 2 Hazard Visuals (Lunar Frost or Mars Dust Storm)
         if (isNightTest) {
           if (isMoon) {
-            ctx.fillStyle = "rgba(186, 230, 253, 0.7)";
+            ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
             for (let i = 0; i < 24; i++) {
               const fx = (i * 73 + t * 20) % w;
               const fy = (i * 41 + t * 85) % h;
@@ -1410,10 +1306,10 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           } else {
             ctx.fillStyle = "rgba(234, 88, 12, 0.34)";
             ctx.fillRect(0, 0, w, h);
-            ctx.strokeStyle = "rgba(253, 186, 116, 0.55)";
+            ctx.strokeStyle = "rgba(253, 186, 116, 0.58)";
             ctx.lineWidth = 3;
             for (let i = 0; i < 12; i++) {
-              const sy = 60 + i * 30;
+              const sy = 56 + i * 30;
               const sx = ((t * 320 + i * 90) % (w + 120)) - 120;
               ctx.beginPath();
               ctx.moveTo(sx, sy);
@@ -1423,7 +1319,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           }
         }
 
-        // Stage 3 Radiation & Meteoroid Shower Test
+        // Stage 3 Radiation & Meteoroid Shower
         if (isRadTest) {
           for (let i = 0; i < 6; i++) {
             const prog = (testTimer * 1.4 + i * 0.25) % 1;
@@ -1438,7 +1334,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           }
         }
 
-        // Celebratory Fireworks on 100% Success
         for (const p of fireworks) {
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = p.color;
@@ -1448,14 +1343,13 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         }
         ctx.globalAlpha = 1;
 
-        // SHORTFALL REPORT OVERLAY (Interactive Fix Checklist!)
+        // SHORTFALL REPORT OVERLAY
         if (phase === "shortfall" && shortfalls.length > 0) {
-          ctx.fillStyle = "rgba(7, 12, 34, 0.93)";
-          ctx.beginPath();
-          ctx.roundRect(44, 62, 512, 312, 18);
+          ctx.fillStyle = "rgba(5, 10, 30, 0.93)";
+          G.roundRectPath(ctx, 44, 58, 512, 316, 18);
           ctx.fill();
           ctx.strokeStyle = "#fb923c";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.8;
           ctx.stroke();
 
           ctx.fillStyle = "#fde047";
@@ -1464,19 +1358,18 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillText(
             `🛠️ City Test Report: ${shortfalls.length} Shortfall${shortfalls.length > 1 ? "s" : ""} Found!`,
             w / 2,
-            96
+            92
           );
 
           ctx.fillStyle = "#cbd5ff";
           ctx.font = "600 12.5px Nunito, sans-serif";
-          ctx.fillText("Integrate the missing systems below (⚠️ buttons) and press Re-Test!", w / 2, 118);
+          ctx.fillText("Integrate the missing systems below (⚠️ buttons) and press Re-Test!", w / 2, 114);
 
           const shown = shortfalls.slice(0, 4);
           shown.forEach((sf, i) => {
-            const ry = 136 + i * 48;
+            const ry = 132 + i * 48;
             ctx.fillStyle = "rgba(251, 146, 60, 0.14)";
-            ctx.beginPath();
-            ctx.roundRect(62, ry, 476, 40, 10);
+            G.roundRectPath(ctx, 62, ry, 476, 40, 10);
             ctx.fill();
             ctx.strokeStyle = "rgba(251, 146, 60, 0.45)";
             ctx.lineWidth = 1.2;
@@ -1492,35 +1385,32 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
             ctx.textAlign = "center";
             ctx.fillStyle = "#fca5a5";
             ctx.font = "700 12px Fredoka, sans-serif";
-            ctx.fillText(`+ ${shortfalls.length - 4} more missing systems highlighted in orange!`, w / 2, 338);
+            ctx.fillText(`+ ${shortfalls.length - 4} more missing systems highlighted in orange!`, w / 2, 336);
           }
 
           ctx.fillStyle = "#34d399";
           ctx.font = "700 13px Fredoka, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("👆 Tap this box (or any ⚠️ button below) to start fixing!", w / 2, 360);
+          ctx.fillText("👆 Tap this box (or any ⚠️ button below) to start fixing!", w / 2, 358);
         }
 
-        // Bottom Status Strip
-        ctx.fillStyle = phase === "success" ? "rgba(5, 150, 105, 0.94)" : "rgba(8, 13, 36, 0.9)";
-        ctx.fillRect(14, h - 44, w - 28, 32);
-        ctx.strokeStyle = phase === "success" ? "#fde047" : "rgba(52, 211, 153, 0.5)";
-        ctx.strokeRect(14, h - 44, w - 28, 32);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 12.5px Fredoka, sans-serif";
-        ctx.textAlign = "center";
         const footText =
           phase === "success"
             ? `🎉 100% SELF-SUSTAINING ${isMoon ? "MOON" : "MARS"} CITY! Try switching worlds too!`
             : phase === "testing"
             ? "🔬 Running live space survival simulations..."
-            : `Tap any empty pad on ${isMoon ? "the Moon" : "Mars"} (or buttons below) to build, then Launch!`;
-        ctx.fillText(footText, w / 2, h - 23);
+            : `Tap any pad on ${isMoon ? "the Moon" : "Mars"} (or buttons below) to build, then Launch!`;
+
+        G.drawTelemetryHUD(ctx, w, h, {
+          tag: `${isMoon ? "MOON SOUTH POLE" : "MARS CRATER"} • ${countBuilt()}/7`,
+          accent: phase === "success" ? "rgba(253, 224, 71, 0.85)" : "rgba(52, 211, 153, 0.62)",
+          barBg: phase === "success" ? "rgba(5, 150, 105, 0.94)" : "rgba(4, 9, 26, 0.88)",
+          caption: footText
+        });
       },
       onPointerDown(x, y, helpers) {
         if (phase === "testing") return;
 
-        // If viewing the Shortfall Report card, tapping it closes the report so pads can be tapped directly
         if (phase === "shortfall") {
           phase = "build";
           helpers.sfx("click");
@@ -1528,7 +1418,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           return;
         }
 
-        // Direct tap on any of the 7 planetary surface pads!
         for (const m of MODULES) {
           if (Math.hypot(x - m.x, y - m.y) < m.r + 10) {
             built[m.id] = !built[m.id];
