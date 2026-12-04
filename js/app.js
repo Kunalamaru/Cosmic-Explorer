@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Library & Master Controller
-   (Final Corrected Edition)
+   (Books 1–4 Complete Edition)
    ========================================================= */
 (function () {
   // Polyfill ctx.roundRect for older iPads / Android WebViews
@@ -24,18 +24,19 @@
   const MASCOT = window.CosmicMascot;
 
   /* -------------------------------------------------------
-     Astronaut Rank Ladder (Across All Books + Labs)
+     Astronaut Rank Ladder (Across All 4 Books + Labs)
      ------------------------------------------------------- */
   const RANKS = [
     { min: 0, icon: "🌱", title: "Space Cadet" },
     { min: 11, icon: "🚀", title: "Star Pilot" },
     { min: 25, icon: "🌙", title: "Lunar Commander" },
     { min: 40, icon: "🛸", title: "Mission Director" },
-    { min: 55, icon: "🌌", title: "Galactic Legend" }
+    { min: 55, icon: "🌌", title: "Galactic Legend" },
+    { min: 75, icon: "🏙️", title: "Cosmic Architect" }
   ];
 
   /* -------------------------------------------------------
-     Unified Book Registry (Book 1 + Book 2 + Book 3+)
+     Unified Book Registry (Book 1 + Book 2 + Book 3 + Book 4+)
      ------------------------------------------------------- */
   function buildBookRegistry() {
     const registry = {};
@@ -73,7 +74,13 @@
         id,
         hardcoverClass:
           b.hardcoverClass ||
-          (id === "book2" ? "theme-teal" : id === "book3" ? "theme-purple" : ""),
+          (id === "book2"
+            ? "theme-teal"
+            : id === "book3"
+            ? "theme-purple"
+            : id === "book4"
+            ? "theme-emerald"
+            : ""),
         badgeLine1: b.badgeLine1 || parts[0] || "CERTIFIED",
         badgeLine2: b.badgeLine2 || parts.slice(1).join(" ") || "EXPLORER",
         badgeIcon: b.badgeIcon || b.coverIcon || "🏆",
@@ -933,7 +940,13 @@
     const bg = ctx.createRadialGradient(cx, cy, 30, cx, cy, 240);
     bg.addColorStop(
       0,
-      book.id === "book2" ? "#0f5968" : book.id === "book3" ? "#4c1d95" : "#243b8a"
+      book.id === "book2"
+        ? "#0f5968"
+        : book.id === "book3"
+        ? "#4c1d95"
+        : book.id === "book4"
+        ? "#065f46"
+        : "#243b8a"
     );
     bg.addColorStop(1, "#090f2b");
     ctx.fillStyle = bg;
@@ -1379,6 +1392,9 @@
         if (window.CosmicLabs && typeof window.CosmicLabs.reset === "function") {
           window.CosmicLabs.reset();
         }
+        try {
+          localStorage.removeItem("cosmic_book4_city_wins_v1");
+        } catch (_) {}
         updateHeaderBadges();
         dom.profileModal.classList.add("hidden");
         switchBook(BOOK_IDS[0], 0);
@@ -1408,7 +1424,7 @@
   }
 
   /* -------------------------------------------------------
-     Public Extension API (used by js/labs.js)
+     Public Extension API (used by js/labs.js & Book 4 Game)
      ------------------------------------------------------- */
   window.CosmicApp = {
     getExplorerName: () => state.name,

@@ -1,52 +1,75 @@
 /* =========================================================
-   Cosmic Explorer: My Big Book of Space — Stylesheet
+   Cosmic Explorer: Multi-Book Space Learning Library
+   Complete Master Stylesheet (Books 1–4 + Space Lab)
    ========================================================= */
+
 :root {
-  --space-deep: #070b1e;
-  --space-mid: #10193a;
-  --space-glow: #283570;
-  --paper-bg: #fffdf5;
-  --paper-warm: #f9f2dc;
-  --paper-edge: #e4d5b4;
-  --ink-dark: #1d2642;
+  --space-dark: #070b24;
+  --space-mid: #131c4a;
+  --accent-gold: #ffb800;
+  --accent-gold-light: #ffe066;
+  --accent-cyan: #38bdf8;
+  --accent-indigo: #4f46e5;
+  --accent-teal: #00b8a9;
+  --accent-purple: #7c3aed;
+  --accent-emerald: #059669;
+  --page-bg: #fffdf7;
+  --page-warm: #f7f1e1;
+  --ink-dark: #182042;
   --ink-muted: #4b587c;
-  --gold: #ffb800;
-  --gold-soft: #fff2c2;
-  --teal: #00b8a9;
-  --coral: #ff6b6b;
-  --indigo: #4f46e5;
-  --purple: #7c3aed;
-  --cover-leather: #1b2859;
-  --cover-border: #d9a441;
-  --shadow-book: 0 24px 60px rgba(0, 0, 0, 0.58), 0 0 40px rgba(105, 130, 255, 0.22);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --shadow-soft: 0 12px 32px rgba(4, 8, 28, 0.35);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink-dark);
+  background: radial-gradient(circle at 20% 15%, #19235a 0%, #090e2b 58%, #040717 100%);
+  overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
-  height: 100%;
-  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at 50% 25%, #162252 0%, var(--space-deep) 72%);
-  color: var(--ink-dark);
-  overflow-x: hidden;
+h1,
+h2,
+h3,
+h4,
+button {
+  font-family: "Fredoka", "Nunito", sans-serif;
 }
 
-h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
-  font-family: 'Fredoka', 'Nunito', sans-serif;
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
 }
 
+.hidden {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------
+   1. Deep-Space Animated Starfield & App Shell
+   --------------------------------------------------------- */
 #starfield-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
   pointer-events: none;
+  z-index: 0;
 }
 
 .app-shell {
@@ -56,99 +79,128 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 10px 16px 12px;
+  padding: 10px 14px 12px;
   gap: 10px;
 }
 
-/* =========================================================
-   Top Control Bar
-   ========================================================= */
+/* ---------------------------------------------------------
+   2. Top Control Bar & Indian Voice Popover
+   --------------------------------------------------------- */
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   flex-wrap: wrap;
-  background: rgba(13, 21, 52, 0.78);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
+  gap: 10px;
   padding: 8px 14px;
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  background: rgba(13, 21, 58, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(147, 197, 253, 0.22);
+  border-radius: 20px;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-.brand-cluster, .controls-cluster {
+.brand-cluster,
+.controls-cluster {
   display: flex;
   align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .brand-title {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: 4px;
 }
 
 .brand-icon {
   font-size: 1.7rem;
-  filter: drop-shadow(0 0 8px rgba(255, 184, 0, 0.6));
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.5));
 }
 
 .brand-title h1 {
   font-size: 1.15rem;
+  font-weight: 700;
   line-height: 1.1;
-  color: #fff;
+  letter-spacing: 0.3px;
+  color: #fff8dc;
 }
 
 .brand-sub {
-  font-size: 0.72rem;
-  color: #b7c6ff;
+  font-size: 0.76rem;
+  color: #a5b4fc;
+  font-weight: 700;
 }
 
 .icon-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.11);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  gap: 5px;
+  padding: 7px 12px;
   border-radius: 999px;
-  padding: 6px 12px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.86rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(191, 219, 254, 0.25);
+  color: #f1f5ff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
 }
 
 .icon-pill:hover {
-  background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 224, 102, 0.6);
 }
 
 .icon-pill.active {
-  background: linear-gradient(135deg, #00b8a9, #0091c9);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+.library-pill {
+  background: linear-gradient(135deg, #ffb800, #ff7b00);
+  border-color: #ffe28a;
+  color: #1c1000;
+  font-weight: 700;
+}
+
+.library-pill:hover {
+  background: linear-gradient(135deg, #ffc933, #ff8c1a);
+}
+
+.lab-pill {
+  background: linear-gradient(135deg, #059669, #0ea5e9);
+  border-color: #6ee7b7;
+  color: #ffffff;
 }
 
 .profile-pill {
-  background: rgba(124, 58, 237, 0.36);
-  border-color: rgba(196, 181, 253, 0.45);
+  background: rgba(99, 102, 241, 0.28);
+  border-color: rgba(165, 180, 252, 0.45);
+}
+
+.mini-star-tag {
+  background: #ffb800;
+  color: #1c1000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 .secrets-pill {
-  background: rgba(255, 184, 0, 0.22);
-  border-color: rgba(255, 210, 80, 0.5);
-  color: #ffe899;
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
 }
 
-.voice-pill {
-  background: linear-gradient(135deg, rgba(255, 153, 51, 0.32), rgba(19, 136, 8, 0.32));
-  border-color: rgba(255, 220, 170, 0.5);
-}
-
-/* Voice Picker Popover */
+/* Voice Popover */
 .voice-anchor {
   position: relative;
 }
@@ -158,179 +210,187 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
   top: calc(100% + 10px);
   right: 0;
   width: 300px;
-  background: #131d42;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  max-width: 90vw;
+  background: #101942;
+  color: #f8fafc;
+  border: 2px solid #ffd54f;
   border-radius: 18px;
   padding: 14px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
-  z-index: 60;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+  z-index: 600;
 }
 
 .popover-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: 0.96rem;
 }
 
 .close-mini {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  border: none;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.82rem;
 }
 
 .voice-status-badge {
-  background: rgba(0, 184, 169, 0.2);
-  border: 1px solid rgba(0, 184, 169, 0.5);
-  color: #9ff7ee;
-  border-radius: 10px;
-  padding: 6px 10px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
   font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
   margin-bottom: 10px;
 }
 
 .voice-status-badge.warn {
-  background: rgba(255, 184, 0, 0.18);
-  border-color: rgba(255, 184, 0, 0.5);
-  color: #ffe28a;
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
 }
 
 .field-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
+  font-weight: 700;
   color: #cbd5ff;
   margin: 8px 0 4px;
 }
 
 .voice-select {
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: #0c1330;
-  color: #fff;
+  border: 1.5px solid #475569;
+  background: #0a102b;
+  color: #ffffff;
+  font-family: "Nunito", sans-serif;
   font-size: 0.84rem;
 }
 
-#speed-slider {
+.voice-popover input[type="range"] {
   width: 100%;
-  accent-color: var(--gold);
-  margin-bottom: 8px;
+  accent-color: #ffb800;
 }
 
 .popover-toggle-row {
-  margin: 6px 0 10px;
+  margin: 10px 0;
 }
 
 .checkbox-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 0.78rem;
-  color: #d6e0ff;
+  color: #dbeafe;
   cursor: pointer;
 }
 
 .voice-tip {
   margin-top: 8px;
   font-size: 0.73rem;
-  color: #9cb0f0;
+  color: #94a3b8;
   line-height: 1.35;
 }
 
-/* =========================================================
-   Hardcover Open Book Layout
-   ========================================================= */
+/* ---------------------------------------------------------
+   3. Hardcover Open Book Stage & 4 Book Themes
+   --------------------------------------------------------- */
 .book-stage {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  perspective: 1800px;
-  min-height: 0;
+  padding: 4px 0;
 }
 
 .book-wrapper {
   width: 100%;
   max-width: 1220px;
-  transition: transform 0.35s ease;
+  perspective: 1800px;
 }
 
+/* Book 1 Default: Royal Indigo Space Hardcover */
 .book-hardcover {
-  background: linear-gradient(145deg, #253678, var(--cover-leather) 55%, #121c44);
-  border: 3px solid var(--cover-border);
+  background: linear-gradient(135deg, #312e81, #4f46e5 52%, #1e1b4b);
+  border: 3px solid #ffd54f;
   border-radius: 26px;
-  padding: 12px 14px 16px;
-  box-shadow: var(--shadow-book);
-  position: relative;
+  padding: 12px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background 0.35s ease, border-color 0.35s ease;
 }
 
-/* Stacked paper edges illusion */
-.book-hardcover::after {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 5px;
-  height: 7px;
-  border-radius: 0 0 14px 14px;
-  background: repeating-linear-gradient(
-    to bottom,
-    #f6ebd2 0px,
-    #f6ebd2 1.5px,
-    #d5c39c 1.5px,
-    #d5c39c 3px
-  );
-  pointer-events: none;
+/* Book 2: Cosmic Teal Hardcover */
+.book-hardcover.theme-teal {
+  background: linear-gradient(135deg, #115e59, #0d9488 52%, #134e4a);
+  border-color: #5eead4;
+}
+
+/* Book 3: Deep Space Purple Hardcover */
+.book-hardcover.theme-purple {
+  background: linear-gradient(135deg, #4c1d95, #7c3aed 52%, #2e1065);
+  border-color: #c4b5fd;
+}
+
+/* Book 4: Future Space Cities Emerald Hardcover */
+.book-hardcover.theme-emerald {
+  background: linear-gradient(135deg, #065f46, #047857 52%, #064e3b);
+  border-color: #34d399;
 }
 
 .book-spread {
   display: grid;
-  grid-template-columns: 1fr 16px 1.15fr;
-  min-height: 550px;
-  max-height: 670px;
-  border-radius: 16px;
+  grid-template-columns: 1fr 14px 1.12fr;
+  background: var(--page-bg);
+  border-radius: 18px;
   overflow: hidden;
-  background: var(--paper-bg);
-  box-shadow: inset 0 0 0 1px rgba(173, 146, 94, 0.35);
-  transform-style: preserve-3d;
+  min-height: 550px;
+  box-shadow: inset 0 0 0 1px rgba(180, 160, 120, 0.25);
 }
 
-/* 3D Page Turn Transitions */
 .book-spread.flip-next {
-  animation: pageFlipNext 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageTurnNext 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-spread.flip-prev {
-  animation: pageFlipPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageTurnPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes pageFlipNext {
-  0% { transform: rotateY(0deg) scale(1); opacity: 1; }
-  45% { transform: rotateY(-12deg) scale(0.985); opacity: 0.75; }
-  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+@keyframes pageTurnNext {
+  0% {
+    opacity: 0.72;
+    transform: rotateY(-5deg) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
 }
 
-@keyframes pageFlipPrev {
-  0% { transform: rotateY(0deg) scale(1); opacity: 1; }
-  45% { transform: rotateY(12deg) scale(0.985); opacity: 0.75; }
-  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+@keyframes pageTurnPrev {
+  0% {
+    opacity: 0.72;
+    transform: rotateY(5deg) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
 }
 
 .book-spine {
   background: linear-gradient(
-    to right,
-    rgba(130, 102, 56, 0.25) 0%,
-    rgba(60, 44, 18, 0.38) 48%,
-    rgba(255, 255, 255, 0.5) 52%,
-    rgba(130, 102, 56, 0.2) 100%
+    90deg,
+    rgba(130, 108, 72, 0.16) 0%,
+    rgba(80, 62, 36, 0.38) 45%,
+    rgba(255, 255, 255, 0.65) 55%,
+    rgba(130, 108, 72, 0.18) 100%
   );
 }
 
@@ -338,13 +398,8 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 18px 22px 16px;
-  background: radial-gradient(circle at top left, #ffffff, var(--paper-bg) 62%, var(--paper-warm));
-  min-height: 0;
-}
-
-.page-right {
-  background: radial-gradient(circle at top right, #ffffff, #fcf8ec 65%, #f5ebd2);
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #fffef9 0%, #faf4e6 100%);
 }
 
 .page-top-meta {
@@ -354,43 +409,50 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
   margin-bottom: 10px;
 }
 
-.chapter-pill, .interact-pill {
+.chapter-pill,
+.interact-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 4px 12px;
+  gap: 5px;
+  padding: 5px 12px;
   border-radius: 999px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.chapter-pill {
   background: #ede9fe;
-  color: #4c1d95;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
 }
 
 .interact-pill {
-  background: #dff8f5;
-  color: #0b6e65;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
 }
 
 .page-number {
-  font-weight: 800;
-  font-size: 0.82rem;
-  color: #9e8d6c;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #8b7e66;
 }
 
-/* =========================================================
-   Left Page: Story Content, Glossary Words & Fun Facts
-   ========================================================= */
+/* ---------------------------------------------------------
+   4. Left Story Page, Glossary Words & Read-Aloud Bar
+   --------------------------------------------------------- */
 .story-scroll {
   flex: 1;
   overflow-y: auto;
-  padding-right: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: #d6c5a3 transparent;
+  padding-right: 4px;
+  max-height: 455px;
 }
 
 .chapter-title {
-  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
-  color: #1b2559;
+  font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+  color: #182042;
   line-height: 1.15;
   margin-bottom: 4px;
 }
@@ -398,26 +460,24 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 .chapter-subtitle {
   font-size: 0.94rem;
   font-weight: 700;
-  color: #6b52ae;
+  color: #4f46e5;
   margin-bottom: 12px;
 }
 
 .story-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-size: 1.05rem;
-  line-height: 1.58;
-  color: var(--ink-dark);
+  gap: 9px;
 }
 
 .story-sentence {
-  display: block;
-  padding: 6px 10px;
-  border-radius: 12px;
+  font-size: 1.02rem;
+  line-height: 1.56;
+  color: #232d4f;
+  padding: 6px 9px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
-  border-left: 3px solid transparent;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .story-sentence:hover {
@@ -425,128 +485,125 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 }
 
 .story-sentence.speaking {
-  background: #fff3c4;
-  border-left-color: var(--gold);
-  box-shadow: 0 3px 10px rgba(255, 184, 0, 0.22);
-  transform: translateX(2px);
+  background: #fef3c7;
+  box-shadow: 0 0 0 2px #fbbf24;
+  color: #141a33;
 }
 
-/* Tap-a-Word Glossary Highlight */
 .glossary-word {
   display: inline;
-  background: linear-gradient(180deg, transparent 58%, rgba(0, 184, 169, 0.28) 58%);
-  border: none;
-  border-bottom: 2px dotted #00998c;
-  color: #0b5d56;
   font-family: inherit;
   font-size: inherit;
   font-weight: 800;
-  padding: 0 2px;
+  color: #4338ca;
+  background: linear-gradient(180deg, transparent 58%, rgba(255, 212, 59, 0.65) 58%);
   border-radius: 4px;
-  cursor: pointer;
+  padding: 0 2px;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .glossary-word:hover {
-  background: rgba(0, 184, 169, 0.25);
-  color: #06423d;
+  background: #fde047;
+  color: #1e1b4b;
 }
 
 .scale-card {
-  margin-top: 12px;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #eef6ff;
-  border: 1.5px solid #bdd9ff;
-  border-radius: 14px;
-  padding: 9px 12px;
-  font-size: 0.9rem;
-  color: #1b3d6d;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  line-height: 1.42;
 }
 
 .scale-icon {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
 }
 
 .fact-card {
-  margin-top: 10px;
-  background: linear-gradient(135deg, #fff9db, #ffefba);
-  border: 1.5px solid #f4c84c;
-  border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 0.92rem;
-  color: #4f3700;
+  margin-top: 11px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  font-size: 0.88rem;
+  color: #78350f;
+  line-height: 1.42;
 }
 
 .fact-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: 'Fredoka', sans-serif;
-  font-weight: 600;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  color: #b45309;
   margin-bottom: 4px;
 }
 
 .mini-speak-btn {
-  background: #fff;
-  border: 1px solid #e5b73b;
-  border-radius: 999px;
-  padding: 2px 8px;
-  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fde68a;
   font-size: 0.85rem;
 }
 
 .glossary-hint {
-  margin-top: 8px;
-  font-size: 0.79rem;
-  color: var(--ink-muted);
+  margin-top: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748b;
 }
 
 .hint-word-sample {
-  border-bottom: 2px dotted #00998c;
-  color: #0b5d56;
+  color: #4338ca;
   font-weight: 800;
+  background: linear-gradient(180deg, transparent 58%, rgba(255, 212, 59, 0.65) 58%);
+  padding: 0 3px;
 }
 
-/* Read-to-Me Controls */
 .read-controls {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed rgba(160, 138, 95, 0.45);
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px dashed rgba(148, 163, 184, 0.4);
 }
 
 .btn-read {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #ff7b54, #ff4b72);
-  color: #fff;
-  border: none;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 7px;
   padding: 10px 20px;
-  font-size: 0.98rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+  font-size: 0.96rem;
   font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(255, 75, 114, 0.35);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+  transition: transform 0.14s ease, filter 0.16s ease;
 }
 
 .btn-read:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(255, 75, 114, 0.45);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .btn-read.is-speaking {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.38);
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
 }
 
-/* Animated Sound Wave */
 .speaking-wave {
   display: inline-flex;
   align-items: flex-end;
@@ -556,483 +613,757 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 
 .speaking-wave span {
   width: 4px;
-  border-radius: 4px;
+  border-radius: 999px;
   background: #4f46e5;
-  animation: waveBounce 0.7s infinite ease-in-out;
+  animation: waveBounce 0.65s infinite ease-in-out alternate;
 }
 
-.speaking-wave span:nth-child(2) { animation-delay: 0.15s; }
-.speaking-wave span:nth-child(3) { animation-delay: 0.3s; }
-.speaking-wave span:nth-child(4) { animation-delay: 0.45s; }
+.speaking-wave span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.speaking-wave span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.speaking-wave span:nth-child(4) {
+  animation-delay: 0.45s;
+}
 
 @keyframes waveBounce {
-  0%, 100% { height: 6px; }
-  50% { height: 22px; }
+  from {
+    height: 6px;
+  }
+  to {
+    height: 22px;
+  }
 }
 
 /* Hidden Space Secret Collectible */
 .secret-spot {
   position: absolute;
-  bottom: 14px;
-  right: 16px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: none;
-  background: radial-gradient(circle, rgba(255, 220, 90, 0.35), transparent 70%);
-  font-size: 1.15rem;
-  cursor: pointer;
-  opacity: 0.42;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 224, 102, 0.22);
+  border: 1.5px dashed rgba(245, 158, 11, 0.55);
+  opacity: 0.72;
   transition: transform 0.2s ease, opacity 0.2s ease;
-  animation: secretTwinkle 3.2s infinite ease-in-out;
+  animation: secretPulse 2.4s infinite ease-in-out;
 }
 
 .secret-spot:hover {
+  transform: scale(1.22);
   opacity: 1;
-  transform: scale(1.25) rotate(12deg);
 }
 
 .secret-spot.found {
-  opacity: 1;
-  background: #fff3c4;
-  border: 2px solid var(--gold);
+  background: rgba(16, 185, 129, 0.2);
+  border-style: solid;
+  border-color: #10b981;
   animation: none;
+  opacity: 0.95;
 }
 
-@keyframes secretTwinkle {
-  0%, 100% { opacity: 0.32; transform: scale(0.95); }
-  50% { opacity: 0.78; transform: scale(1.1); }
+@keyframes secretPulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.08);
+  }
 }
 
-/* =========================================================
-   Right Page: 60fps Canvas & Interactive Controls
-   ========================================================= */
+/* ---------------------------------------------------------
+   5. Right Interactive Canvas Page & Quiz / Badge View
+   --------------------------------------------------------- */
 .scene-wrapper {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 0;
+  gap: 8px;
 }
 
 .canvas-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 600 / 410;
-  border-radius: 18px;
+  aspect-ratio: 600 / 440;
+  border-radius: 16px;
   overflow: hidden;
-  background: #060b21;
-  border: 3px solid #26356b;
-  box-shadow: 0 10px 26px rgba(10, 17, 45, 0.28);
+  background: #05091d;
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 
 #scene-canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 .scene-overlay-badge {
   position: absolute;
   top: 10px;
-  left: 10px;
-  background: rgba(8, 15, 42, 0.78);
-  color: #ffe484;
-  border: 1px solid rgba(255, 228, 132, 0.45);
-  border-radius: 999px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
   padding: 5px 12px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.84rem;
+  border-radius: 999px;
+  background: rgba(7, 12, 36, 0.85);
+  border: 1.5px solid rgba(255, 224, 102, 0.65);
+  color: #ffe066;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
 .scene-hint {
-  text-align: center;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  color: #364575;
-  background: rgba(79, 70, 229, 0.08);
-  border-radius: 10px;
-  padding: 6px 10px;
+  color: #475569;
+  text-align: center;
 }
 
+/* Compact wrapping controls — fits 2 to 11 buttons cleanly (including Book 4 City Game) */
 .scene-controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .scene-btn {
-  background: linear-gradient(135deg, #2b3f8f, #4f46e5);
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 8px 14px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.88rem;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(43, 63, 143, 0.25);
-  transition: transform 0.14s ease, filter 0.15s ease;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  color: #312e81;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
 }
 
 .scene-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
+  transform: translateY(-1px);
+  background: #e0e7ff;
+  border-color: #818cf8;
 }
 
 .scene-btn.active {
-  background: linear-gradient(135deg, #ff9933, #ff5e62);
-  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.35);
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  border-color: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
-/* =========================================================
-   Junior Astronaut Quiz & Explorer Badge
-   ========================================================= */
+/* Quiz & Downloadable PNG Badge Stage */
 .quiz-wrapper {
   flex: 1;
-  overflow-y: auto;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 4px 2px;
+}
+
+#quiz-stage {
+  width: 100%;
 }
 
 .quiz-card {
   background: #ffffff;
-  border: 2px solid #dfd3b8;
+  border: 2px solid #e2e8f0;
   border-radius: 18px;
-  padding: 16px;
-  box-shadow: 0 6px 18px rgba(25, 36, 82, 0.08);
+  padding: 18px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 
 .quiz-progress {
   display: flex;
   justify-content: space-between;
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: #6b52ae;
-  margin-bottom: 8px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #4f46e5;
+  margin-bottom: 12px;
 }
 
 .quiz-q {
-  font-family: 'Fredoka', sans-serif;
+  font-family: "Fredoka", sans-serif;
   font-size: 1.15rem;
-  color: #1b2559;
-  margin-bottom: 12px;
+  color: #182042;
+  line-height: 1.35;
+  margin-bottom: 14px;
 }
 
 .quiz-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 9px;
 }
 
 .quiz-opt {
-  background: #f5f7ff;
-  border: 2px solid #ccd5ff;
-  border-radius: 14px;
-  padding: 12px 10px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.95rem;
-  color: #1d2642;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  color: #1e293b;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .quiz-opt:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #4f46e5;
-  background: #eaefff;
+  transform: translateX(3px);
+  border-color: #6366f1;
+  background: #eef2ff;
 }
 
 .quiz-opt.correct {
-  background: #d8fbe6;
-  border-color: #10b981;
-  color: #065f46;
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
 }
 
 .quiz-opt.wrong {
-  background: #ffe1e4;
+  background: #fee2e2;
   border-color: #ef4444;
-  color: #991b1b;
+  color: #7f1d1d;
 }
 
 .quiz-feedback {
   margin-top: 12px;
-  font-size: 0.92rem;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef9c3;
+  color: #713f12;
+  font-size: 0.88rem;
   font-weight: 700;
-  min-height: 22px;
-  color: #364575;
 }
 
 .badge-preview-box {
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  text-align: center;
+}
+
+.badge-preview-box h3 {
+  font-size: 1.35rem;
+  color: #182042;
 }
 
 #badge-canvas {
   width: 260px;
-  height: 260px;
-  border-radius: 20px;
-  box-shadow: 0 10px 28px rgba(20, 30, 80, 0.28);
+  max-width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
 }
 
-/* =========================================================
-   Bottom Star Trail Bar
-   ========================================================= */
+.swipe-tip {
+  display: none;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+/* ---------------------------------------------------------
+   6. Bottom Star Trail Bar & Cosmo Mascot Widget
+   --------------------------------------------------------- */
 .star-trail-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   max-width: 1220px;
   width: 100%;
   margin: 0 auto;
+  padding: 8px 14px;
+  background: rgba(13, 21, 58, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(147, 197, 253, 0.22);
+  border-radius: 20px;
 }
 
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #2a3c85, #4338ca);
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.28);
+  gap: 6px;
+  padding: 9px 16px;
   border-radius: 999px;
-  padding: 10px 20px;
-  font-size: 1rem;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(191, 219, 254, 0.3);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: transform 0.14s ease, background 0.15s ease;
 }
 
 .nav-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
-
-.nav-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .nav-btn-next {
   background: linear-gradient(135deg, #ffb800, #ff7b00);
-  color: #211500;
   border-color: #ffe28a;
+  color: #1c1000;
+  font-weight: 700;
+}
+
+.nav-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .star-trail {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
 }
 
 .star-dot {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.1);
-  color: #9cb0f0;
-  font-size: 0.78rem;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.18s ease, background 0.2s ease;
+  border: 1.5px solid rgba(191, 219, 254, 0.25);
+  color: #94a3b8;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background 0.15s ease;
 }
 
 .star-dot.visited {
-  background: rgba(255, 184, 0, 0.22);
-  border-color: var(--gold);
-  color: #ffd859;
+  background: rgba(255, 184, 0, 0.24);
+  border-color: #fbbf24;
+  color: #fde047;
 }
 
 .star-dot.active {
-  background: var(--gold);
-  border-color: #fff;
-  color: #1f1400;
-  transform: scale(1.22);
-  box-shadow: 0 0 14px rgba(255, 184, 0, 0.8);
+  transform: scale(1.18);
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
 }
 
-/* =========================================================
-   Reactive Space Mascot ("Cosmo the Space Pup")
-   ========================================================= */
+/* Reactive Cosmo the Space Pup Mascot */
 .mascot-widget {
   position: fixed;
-  right: 18px;
-  bottom: 72px;
-  z-index: 40;
+  right: 16px;
+  bottom: 74px;
+  z-index: 420;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 8px;
   pointer-events: none;
 }
 
 .mascot-bubble {
-  pointer-events: auto;
-  max-width: 230px;
+  max-width: 260px;
   background: #ffffff;
-  color: #1d2642;
-  border: 2px solid #4f46e5;
+  color: #182042;
+  border: 2.5px solid #ffb800;
   border-radius: 16px 16px 4px 16px;
-  padding: 9px 12px;
-  margin-bottom: 8px;
+  padding: 10px 13px;
   font-size: 0.84rem;
   font-weight: 700;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  animation: popIn 0.24s ease;
+  line-height: 1.38;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
 }
 
 .mascot-btn {
-  pointer-events: auto;
-  width: 78px;
-  height: 78px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 212, 92, 0.9);
-  background: radial-gradient(circle at 30% 25%, #2b3f8f, #111a44);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(79, 70, 229, 0.55);
-  cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #312e81, #0f172a);
+  border: 2.5px solid #ffd54f;
   padding: 4px;
-  animation: mascotFloat 3.4s infinite ease-in-out;
-  transition: transform 0.2s ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  animation: mascotFloat 3.2s infinite ease-in-out;
+  transition: transform 0.15s ease;
 }
 
 .mascot-btn:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .mascot-btn.talking {
-  box-shadow: 0 0 0 5px rgba(255, 184, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.5);
-  animation: mascotTalk 0.55s infinite alternate ease-in-out;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45);
 }
 
 .mascot-btn.cheering {
-  animation: mascotCheer 0.45s 3 ease-in-out;
+  animation: mascotCheer 0.45s ease-in-out 3;
 }
 
-.mascot-avatar svg {
+.mascot-avatar {
   width: 100%;
   height: 100%;
-  display: block;
 }
 
 @keyframes mascotFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-7px); }
-}
-
-@keyframes mascotTalk {
-  0% { transform: translateY(0px) scale(1); }
-  100% { transform: translateY(-4px) scale(1.06); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @keyframes mascotCheer {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(8deg); }
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(-8deg);
+  }
 }
 
-/* =========================================================
-   Modals, Grids & Toast
-   ========================================================= */
+/* ---------------------------------------------------------
+   7. Modals: Cosmic Library Bookshelf, Rank, Glossary, TOC
+   --------------------------------------------------------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 9, 26, 0.72);
-  backdrop-filter: blur(6px);
+  z-index: 800;
+  background: rgba(5, 9, 28, 0.78);
+  backdrop-filter: blur(7px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 80;
 }
 
 .modal-card {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  background: #fffdf6;
-  border: 3px solid var(--cover-border);
-  border-radius: 22px;
-  padding: 22px;
-  text-align: center;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fffdf7;
+  color: var(--ink-dark);
+  border: 3px solid #ffd54f;
+  border-radius: 24px;
+  padding: 22px 22px 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  animation: popIn 0.22s ease;
+  text-align: center;
 }
 
-.wide-card {
-  max-width: 640px;
-  max-height: 85vh;
-  overflow-y: auto;
+.modal-card.wide-card {
+  max-width: 680px;
+}
+
+.modal-card.library-card {
+  max-width: 960px;
+}
+
+.modal-card h3 {
+  font-size: 1.45rem;
+  color: #182042;
+  margin-bottom: 10px;
+}
+
+.modal-sub {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+  line-height: 1.45;
 }
 
 .modal-close {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: none;
-  background: #ede6d4;
-  color: #1d2642;
-  font-weight: 800;
-  cursor: pointer;
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  color: #312e81;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
-.modal-sub {
-  font-size: 0.9rem;
+.modal-close:hover {
+  background: #e0e7ff;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.full-width {
+  width: 100%;
+}
+
+.btn-danger-ghost {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Astronaut Rank Banner (Inside Library Modal) */
+.rank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #101942, #261e6b);
+  border: 2px solid rgba(255, 213, 79, 0.55);
+  color: #ffffff;
+  text-align: left;
+}
+
+.rank-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-icon {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.rank-title {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.12rem;
+  color: #ffe066;
+}
+
+.rank-sub {
+  font-size: 0.84rem;
+  color: #cbd5ff;
+  font-weight: 700;
+}
+
+.rank-progress-wrap {
+  min-width: 220px;
+  flex: 1;
+  max-width: 310px;
+}
+
+.rank-next-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e0e7ff;
+  margin-bottom: 6px;
+}
+
+.rank-bar-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.rank-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb800, #34d399);
+  transition: width 0.35s ease;
+}
+
+/* Cosmic Library Bookshelf Grid (4 Books Side-by-Side / 2x2) */
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-3px);
+  border-color: #818cf8;
+  box-shadow: 0 12px 26px rgba(79, 70, 229, 0.16);
+}
+
+.book-card.active-book {
+  border-color: #ffb800;
+  box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.35), 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.book-card.coming-soon {
+  opacity: 0.72;
+}
+
+.book-card-cover {
+  border-radius: 14px;
+  padding: 16px 12px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.book-card-emoji {
+  display: block;
+  font-size: 2.3rem;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.book-card-title {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.book-card-sub {
+  font-size: 0.82rem;
   color: var(--ink-muted);
-  margin: 6px 0 14px;
+  line-height: 1.4;
 }
 
+.book-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.stat-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+}
+
+.stat-chip.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.book-card-action {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.25);
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+
+.book-card-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.book-card-action.continue-btn {
+  background: linear-gradient(135deg, #ffb800, #ff7b00);
+  color: #1c1000;
+  box-shadow: 0 5px 14px rgba(245, 158, 11, 0.3);
+}
+
+.book-card-action:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Glossary, Secrets Album, TOC & Profile */
 .glossary-emoji {
   font-size: 3rem;
   margin-bottom: 6px;
 }
 
 .glossary-phonetic {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  color: #00998c;
-  margin: 4px 0 10px;
+  color: #4f46e5;
+  margin-bottom: 10px;
 }
 
 .glossary-def {
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   line-height: 1.5;
+  color: #232d4f;
   margin-bottom: 16px;
 }
 
-.secrets-grid, .toc-grid {
+.secrets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
   gap: 10px;
-  text-align: left;
 }
 
 .secret-tile {
-  background: #f5efe0;
-  border: 2px dashed #d3c29d;
+  background: #f1f5f9;
+  border: 2px dashed #cbd5e1;
   border-radius: 14px;
-  padding: 10px;
-  text-align: center;
-  opacity: 0.65;
+  padding: 12px 8px;
 }
 
 .secret-tile.unlocked {
-  background: #fff8db;
-  border: 2px solid var(--gold);
-  opacity: 1;
+  background: #fffbeb;
+  border-style: solid;
+  border-color: #fbbf24;
 }
 
 .secret-tile-icon {
@@ -1041,626 +1372,262 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 }
 
 .secret-tile-name {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.88rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #182042;
 }
 
 .secret-tile-ch {
-  font-size: 0.74rem;
-  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  text-align: left;
 }
 
 .toc-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: #f5f7ff;
-  border: 2px solid #d7e0ff;
-  border-radius: 14px;
+  gap: 9px;
   padding: 10px 12px;
-  cursor: pointer;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.9rem;
-  color: #1b2559;
-  transition: transform 0.14s ease, border-color 0.2s ease;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #1e293b;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .toc-item:hover {
-  transform: translateY(-2px);
-  border-color: #4f46e5;
+  background: #eef2ff;
+  border-color: #818cf8;
 }
 
 .toc-item.current {
-  background: #fff3c4;
-  border-color: var(--gold);
+  background: #e0e7ff;
+  border-color: #4f46e5;
+  color: #312e81;
+}
+
+.profile-rank-summary {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #312e81;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  margin-bottom: 10px;
 }
 
 .text-input {
   width: 100%;
   padding: 11px 14px;
   border-radius: 12px;
-  border: 2px solid #cbd5ff;
-  font-family: 'Fredoka', sans-serif;
+  border: 2px solid #cbd5e1;
+  font-family: "Nunito", sans-serif;
   font-size: 1rem;
-  text-align: center;
+  font-weight: 700;
   margin-bottom: 14px;
+  text-align: center;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: #4f46e5;
 }
 
 .modal-actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 10px 18px;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.btn-danger-ghost {
-  background: transparent;
-  color: #b91c1c;
-  border: 1px solid #fca5a5;
-  border-radius: 10px;
-  padding: 7px 12px;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.full-width { width: 100%; }
-
-.toast-banner {
-  position: fixed;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #ffb800, #ff7b00);
-  color: #1f1400;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.96rem;
-  font-weight: 600;
-  padding: 10px 20px;
-  border-radius: 999px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  z-index: 95;
-  animation: popIn 0.25s ease;
-}
-
-.swipe-tip {
-  display: none;
-  margin-top: 8px;
-  color: #b7c6ff;
-  font-size: 0.8rem;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* =========================================================
-   Tablet & Phone Single-Page Swipe Mode (<= 920px)
-   ========================================================= */
-@media (max-width: 920px) {
-  .pill-label, .brand-sub {
-    display: none;
-  }
-
-  .book-hardcover {
-    padding: 8px;
-    border-radius: 20px;
-  }
-
-  .book-spread {
-    grid-template-columns: 1fr;
-    max-height: none;
-    min-height: auto;
-  }
-
-  .book-spine {
-    display: none;
-  }
-
-  /* Put interactive canvas on top for touch ergonomics */
-  .page-right {
-    order: 1;
-    border-bottom: 2px dashed rgba(160, 138, 95, 0.35);
-  }
-
-  .page-left {
-    order: 2;
-  }
-
-  .story-scroll {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .quiz-options {
-    grid-template-columns: 1fr;
-  }
-
-  .mascot-widget {
-    right: 10px;
-    bottom: 66px;
-  }
-
-  .mascot-btn {
-    width: 62px;
-    height: 62px;
-  }
-
-  .swipe-tip {
-    display: block;
-  }
-
-  .nav-text {
-    display: none;
-  }
-}
-/* =========================================================
-   Phase 1 Additions: Bookshelf Hub, Astronaut Ranks & Lab Hook
-   ========================================================= */
-.library-pill {
-  background: linear-gradient(135deg, #ffb800, #ff7b00);
-  color: #1f1400;
-  border-color: #ffe28a;
-  font-weight: 700;
-}
-
-.library-pill:hover {
-  background: linear-gradient(135deg, #ffc833, #ff8f1f);
-}
-
-.lab-pill {
-  background: rgba(0, 184, 169, 0.28);
-  border-color: rgba(103, 232, 249, 0.55);
-  color: #cffafe;
-}
-
-.mini-star-tag {
-  background: rgba(255, 184, 0, 0.26);
-  border: 1px solid rgba(255, 216, 89, 0.6);
-  color: #ffe88a;
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
-}
-
-.library-card {
-  max-width: 780px;
-  max-height: 88vh;
-  overflow-y: auto;
-  text-align: left;
-}
-
-.library-card h3 {
-  text-align: center;
-  font-size: 1.4rem;
-  color: #1b2559;
-  margin-bottom: 12px;
-}
-
-/* Astronaut Rank Banner */
-.rank-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: linear-gradient(135deg, #1b2859, #312e81);
-  color: #fff;
-  border: 2px solid #d9a441;
-  border-radius: 16px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-}
-
-.rank-left {
-  display: flex;
-  align-items: center;
   gap: 10px;
-}
-
-.rank-icon {
-  font-size: 2rem;
-}
-
-.rank-title {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.08rem;
-  color: #ffe066;
-}
-
-.rank-sub {
-  font-size: 0.8rem;
-  color: #cbd5ff;
-}
-
-.rank-progress-wrap {
-  min-width: 190px;
-  flex: 1;
-  max-width: 260px;
-}
-
-.rank-bar-track {
-  width: 100%;
-  height: 10px;
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-top: 4px;
-}
-
-.rank-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ffb800, #34d399);
-  border-radius: 999px;
-  transition: width 0.35s ease;
-}
-
-.rank-next-label {
-  font-size: 0.76rem;
-  color: #e0e7ff;
-  text-align: right;
-}
-
-/* Bookshelf Grid & Hardcover Book Cards */
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-
-.book-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  background: #ffffff;
-  border: 2.5px solid #d7e0ff;
-  border-radius: 18px;
-  padding: 14px;
-  box-shadow: 0 8px 20px rgba(25, 36, 82, 0.08);
-  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.book-card:hover:not(.coming-soon) {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 26px rgba(25, 36, 82, 0.16);
-  border-color: #4f46e5;
-}
-
-.book-card.active-book {
-  border-color: var(--gold);
-  background: #fffdf2;
-  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.22);
-}
-
-.book-card.coming-soon {
-  opacity: 0.72;
-  border-style: dashed;
-  background: #f8f6ef;
-}
-
-.book-card-cover {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 13px;
-  color: #fff;
 }
 
-.book-card-emoji {
-  font-size: 2.2rem;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-}
-
-.book-card-title {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.02rem;
-  line-height: 1.2;
-}
-
-.book-card-sub {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  line-height: 1.35;
-}
-
-.book-card-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: #364575;
-}
-
-.stat-chip {
-  background: #eef2ff;
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-
-.stat-chip.done {
-  background: #d8fbe6;
-  color: #065f46;
-}
-
-.book-card-action {
-  width: 100%;
-  border: none;
-  border-radius: 11px;
-  padding: 9px 12px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.92rem;
-  cursor: pointer;
-  color: #fff;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  transition: filter 0.15s ease;
-}
-
-.book-card-action:hover {
-  filter: brightness(1.08);
-}
-
-.book-card-action.continue-btn {
-  background: linear-gradient(135deg, #00b8a9, #0082c8);
-}
-
-.book-card-action:disabled {
-  background: #cbd5e1;
-  color: #475569;
-  cursor: default;
-}
-
-/* Profile Rank Pill */
-.profile-rank-summary {
-  background: #eef2ff;
-  border: 1.5px solid #c7d2fe;
-  border-radius: 12px;
-  padding: 8px 12px;
-  margin: 8px 0 4px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.94rem;
-  color: #312e81;
-}
-
-/* Space Lab Preview Grid */
-.lab-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.lab-preview-tile {
-  background: #f5f7ff;
-  border: 2px dashed #a5b4fc;
-  border-radius: 16px;
-  padding: 14px;
-  text-align: center;
-}
-
-.lab-preview-icon {
-  font-size: 2.2rem;
-  margin-bottom: 6px;
-}
-
-.lab-preview-tile strong {
-  display: block;
-  font-family: 'Fredoka', sans-serif;
-  color: #1b2559;
-  margin-bottom: 4px;
-}
-
-.lab-preview-tile p {
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-  line-height: 1.4;
-}
-
-/* Book 2 Cover Accent Glow */
-.book-hardcover.theme-teal {
-  border-color: #34d399;
-  background: linear-gradient(145deg, #0f3454, #102549 55%, #091732);
-}
-
-.book-hardcover.theme-purple {
-  border-color: #c084fc;
-  background: linear-gradient(145deg, #2e1065, #1e1b4b 55%, #0f102e);
-}
-
-@media (max-width: 920px) {
-  .mini-star-tag {
-    display: none;
-  }
-}
-/* =========================================================
-   Priority 2 Additions: Space Discovery Lab UI
-   ========================================================= */
+/* ---------------------------------------------------------
+   8. Space Discovery Lab (Weight & Age, Rocket, What-If)
+   --------------------------------------------------------- */
 .lab-tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .lab-tab {
-  background: #eef2ff;
-  color: #1e2959;
-  border: 2px solid #c7d2fe;
+  padding: 9px 16px;
   border-radius: 999px;
-  padding: 8px 16px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.92rem;
-  cursor: pointer;
-  transition: transform 0.14s ease, background 0.2s ease;
-}
-
-.lab-tab:hover {
-  transform: translateY(-1px);
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  color: #312e81;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .lab-tab.active {
-  background: linear-gradient(135deg, #00b8a9, #0082c8);
-  color: #fff;
-  border-color: #67e8f9;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  border-color: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.25);
 }
 
-/* Lab 1: Weight & Age Machine */
+.lab-body {
+  text-align: left;
+}
+
 .lab-sliders-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .lab-slider-box {
-  background: #f5f7ff;
-  border: 1.5px solid #d7e0ff;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
   border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 0.88rem;
+  padding: 12px 14px;
+}
+
+.lab-slider-box label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
 
 .lab-slider-box input[type="range"] {
   width: 100%;
-  margin-top: 6px;
   accent-color: #4f46e5;
 }
 
 .world-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 7px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .world-chip {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 5px;
-  background: #ffffff;
-  border: 2px solid #d7e0ff;
-  border-radius: 12px;
-  padding: 7px 8px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.82rem;
-  color: #1b2559;
-  cursor: pointer;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
 
 .world-chip.active {
-  background: #fff3c4;
-  border-color: var(--gold);
-  box-shadow: 0 3px 10px rgba(255, 184, 0, 0.28);
+  background: linear-gradient(135deg, #ffb800, #ff7b00);
+  border-color: #f59e0b;
+  color: #1c1000;
 }
 
 .world-result-card {
-  background: linear-gradient(135deg, #111c48, #1e2d6e);
-  color: #fff;
-  border: 2px solid #d9a441;
+  background: linear-gradient(145deg, #101942, #1e2a63);
+  color: #ffffff;
   border-radius: 18px;
-  padding: 14px;
+  padding: 16px;
+  border: 2px solid #7dd3fc;
 }
 
 .world-result-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .world-big-icon {
-  font-size: 2.4rem;
+  font-size: 2.5rem;
 }
 
 .world-result-head h4 {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: #ffe066;
 }
 
 .world-result-head p {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: #cbd5ff;
 }
 
 .world-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .metric-tile {
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(191, 219, 254, 0.25);
   border-radius: 14px;
-  padding: 10px 8px;
+  padding: 12px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .metric-label {
-  font-size: 0.72rem;
-  color: #cbd5ff;
+  font-size: 0.78rem;
+  color: #bae6fd;
+  font-weight: 700;
 }
 
 .metric-value {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.45rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.55rem;
   color: #ffe066;
 }
 
 .metric-sub {
-  font-size: 0.71rem;
-  color: #93c5fd;
-}
-
-.world-note {
-  font-size: 0.86rem;
-  line-height: 1.45;
+  font-size: 0.74rem;
   color: #e2e8f0;
 }
 
-/* Lab 2: Build-a-Rocket Workshop */
+.world-note {
+  font-size: 0.88rem;
+  color: #fef3c7;
+  line-height: 1.45;
+}
+
+/* Rocket Builder Workshop */
 .rocket-lab-layout {
   display: grid;
-  grid-template-columns: 1.2fr 0.9fr;
-  gap: 14px;
+  grid-template-columns: 1.25fr 320px;
+  gap: 16px;
   align-items: start;
 }
 
-.part-group {
-  margin-bottom: 10px;
+.rocket-controls-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .part-group label {
   display: block;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 0.86rem;
-  color: #1b2559;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.9rem;
+  color: #312e81;
   margin-bottom: 5px;
 }
 
@@ -1671,45 +1638,48 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 }
 
 .part-btn {
-  background: #f5f7ff;
-  border: 2px solid #cbd5ff;
+  padding: 7px 11px;
   border-radius: 10px;
-  padding: 6px 10px;
-  font-family: 'Nunito', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #1e2959;
-  cursor: pointer;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .part-btn.active {
-  background: #fff3c4;
-  border-color: var(--gold);
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
 }
 
 .rocket-stats-strip {
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
-  background: #eef2ff;
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 0.8rem;
-  margin-bottom: 10px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  font-size: 0.84rem;
+  color: #1e3a8a;
 }
 
 .rocket-action-row {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
 .rocket-status-msg {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  color: #312e81;
+  color: #334155;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #fef9c3;
 }
 
 .rocket-canvas-col {
@@ -1720,17 +1690,21 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 #rocket-lab-canvas {
   width: 100%;
   max-width: 320px;
+  height: auto;
   border-radius: 16px;
-  border: 3px solid #26356b;
-  background: #060b21;
+  border: 2.5px solid #334155;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
 }
 
-/* Lab 3: What-If Curiosity Deck */
+/* Ask Cosmo What-If Curiosity Deck */
 .whatif-card {
-  background: linear-gradient(145deg, #fffdf7, #f4f1ff);
-  border: 2px solid #c7d2fe;
-  border-radius: 18px;
-  padding: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+  background: linear-gradient(145deg, #101942, #1d2660);
+  color: #ffffff;
+  border: 2.5px solid #ffd54f;
+  border-radius: 20px;
+  padding: 20px;
   text-align: center;
 }
 
@@ -1738,33 +1712,32 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
-  font-weight: 800;
-  color: #6b52ae;
-  margin-bottom: 8px;
+  font-weight: 700;
+  color: #bae6fd;
+  margin-bottom: 10px;
 }
 
 .whatif-emoji {
   font-size: 3.1rem;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .whatif-question {
-  font-family: 'Fredoka', sans-serif;
   font-size: 1.25rem;
-  color: #1b2559;
-  margin-bottom: 12px;
+  color: #ffe066;
+  line-height: 1.35;
+  margin-bottom: 14px;
 }
 
 .whatif-answer {
-  background: #fff8db;
-  border: 2px solid #f4c84c;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(125, 211, 252, 0.45);
   border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 0.98rem;
-  line-height: 1.5;
-  color: #3d2a00;
+  padding: 13px 15px;
   margin-bottom: 14px;
-  animation: popIn 0.22s ease;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #f8fafc;
 }
 
 .whatif-actions {
@@ -1774,14 +1747,97 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
 .whatif-nav {
   display: flex;
   justify-content: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
-@media (max-width: 760px) {
-  .lab-sliders-row,
-  .world-metrics-grid,
+/* ---------------------------------------------------------
+   9. Toast Banner & Responsive Breakpoints
+   --------------------------------------------------------- */
+.toast-banner {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #101942, #312e81);
+  border: 2px solid #ffd54f;
+  color: #ffe066;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  max-width: 92vw;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .book-spread {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .book-spine {
+    height: 10px;
+    background: linear-gradient(180deg, rgba(130, 108, 72, 0.16), rgba(80, 62, 36, 0.35), rgba(130, 108, 72, 0.16));
+  }
+
+  .story-scroll {
+    max-height: none;
+  }
+
   .rocket-lab-layout {
     grid-template-columns: 1fr;
+  }
+
+  .swipe-tip {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 8px 8px 10px;
+  }
+
+  .top-bar {
+    padding: 8px 10px;
+  }
+
+  .pill-label {
+    display: none;
+  }
+
+  .brand-title h1 {
+    font-size: 1rem;
+  }
+
+  .book-hardcover {
+    padding: 8px;
+    border-radius: 20px;
+  }
+
+  .book-page {
+    padding: 12px 13px;
+  }
+
+  .mascot-widget {
+    right: 10px;
+    bottom: 66px;
+  }
+
+  .mascot-btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .nav-text {
+    display: none;
+  }
+
+  .rank-banner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
