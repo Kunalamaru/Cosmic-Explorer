@@ -1207,3 +1207,581 @@ h1, h2, h3, .chapter-pill, .nav-btn, .btn-read, .btn-primary {
     display: none;
   }
 }
+/* =========================================================
+   Phase 1 Additions: Bookshelf Hub, Astronaut Ranks & Lab Hook
+   ========================================================= */
+.library-pill {
+  background: linear-gradient(135deg, #ffb800, #ff7b00);
+  color: #1f1400;
+  border-color: #ffe28a;
+  font-weight: 700;
+}
+
+.library-pill:hover {
+  background: linear-gradient(135deg, #ffc833, #ff8f1f);
+}
+
+.lab-pill {
+  background: rgba(0, 184, 169, 0.28);
+  border-color: rgba(103, 232, 249, 0.55);
+  color: #cffafe;
+}
+
+.mini-star-tag {
+  background: rgba(255, 184, 0, 0.26);
+  border: 1px solid rgba(255, 216, 89, 0.6);
+  color: #ffe88a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.library-card {
+  max-width: 780px;
+  max-height: 88vh;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.library-card h3 {
+  text-align: center;
+  font-size: 1.4rem;
+  color: #1b2559;
+  margin-bottom: 12px;
+}
+
+/* Astronaut Rank Banner */
+.rank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: linear-gradient(135deg, #1b2859, #312e81);
+  color: #fff;
+  border: 2px solid #d9a441;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.rank-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rank-icon {
+  font-size: 2rem;
+}
+
+.rank-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.08rem;
+  color: #ffe066;
+}
+
+.rank-sub {
+  font-size: 0.8rem;
+  color: #cbd5ff;
+}
+
+.rank-progress-wrap {
+  min-width: 190px;
+  flex: 1;
+  max-width: 260px;
+}
+
+.rank-bar-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.rank-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffb800, #34d399);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.rank-next-label {
+  font-size: 0.76rem;
+  color: #e0e7ff;
+  text-align: right;
+}
+
+/* Bookshelf Grid & Hardcover Book Cards */
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 2.5px solid #d7e0ff;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 8px 20px rgba(25, 36, 82, 0.08);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.book-card:hover:not(.coming-soon) {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(25, 36, 82, 0.16);
+  border-color: #4f46e5;
+}
+
+.book-card.active-book {
+  border-color: var(--gold);
+  background: #fffdf2;
+  box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.22);
+}
+
+.book-card.coming-soon {
+  opacity: 0.72;
+  border-style: dashed;
+  background: #f8f6ef;
+}
+
+.book-card-cover {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 13px;
+  color: #fff;
+}
+
+.book-card-emoji {
+  font-size: 2.2rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.book-card-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.book-card-sub {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.book-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #364575;
+}
+
+.stat-chip {
+  background: #eef2ff;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.stat-chip.done {
+  background: #d8fbe6;
+  color: #065f46;
+}
+
+.book-card-action {
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.92rem;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  transition: filter 0.15s ease;
+}
+
+.book-card-action:hover {
+  filter: brightness(1.08);
+}
+
+.book-card-action.continue-btn {
+  background: linear-gradient(135deg, #00b8a9, #0082c8);
+}
+
+.book-card-action:disabled {
+  background: #cbd5e1;
+  color: #475569;
+  cursor: default;
+}
+
+/* Profile Rank Pill */
+.profile-rank-summary {
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 8px 0 4px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.94rem;
+  color: #312e81;
+}
+
+/* Space Lab Preview Grid */
+.lab-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.lab-preview-tile {
+  background: #f5f7ff;
+  border: 2px dashed #a5b4fc;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+}
+
+.lab-preview-icon {
+  font-size: 2.2rem;
+  margin-bottom: 6px;
+}
+
+.lab-preview-tile strong {
+  display: block;
+  font-family: 'Fredoka', sans-serif;
+  color: #1b2559;
+  margin-bottom: 4px;
+}
+
+.lab-preview-tile p {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* Book 2 Cover Accent Glow */
+.book-hardcover.theme-teal {
+  border-color: #34d399;
+  background: linear-gradient(145deg, #0f3454, #102549 55%, #091732);
+}
+
+.book-hardcover.theme-purple {
+  border-color: #c084fc;
+  background: linear-gradient(145deg, #2e1065, #1e1b4b 55%, #0f102e);
+}
+
+@media (max-width: 920px) {
+  .mini-star-tag {
+    display: none;
+  }
+}
+/* =========================================================
+   Priority 2 Additions: Space Discovery Lab UI
+   ========================================================= */
+.lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.lab-tab {
+  background: #eef2ff;
+  color: #1e2959;
+  border: 2px solid #c7d2fe;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease;
+}
+
+.lab-tab:hover {
+  transform: translateY(-1px);
+}
+
+.lab-tab.active {
+  background: linear-gradient(135deg, #00b8a9, #0082c8);
+  color: #fff;
+  border-color: #67e8f9;
+}
+
+/* Lab 1: Weight & Age Machine */
+.lab-sliders-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.lab-slider-box {
+  background: #f5f7ff;
+  border: 1.5px solid #d7e0ff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
+.lab-slider-box input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: #4f46e5;
+}
+
+.world-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.world-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 2px solid #d7e0ff;
+  border-radius: 12px;
+  padding: 7px 8px;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.82rem;
+  color: #1b2559;
+  cursor: pointer;
+}
+
+.world-chip.active {
+  background: #fff3c4;
+  border-color: var(--gold);
+  box-shadow: 0 3px 10px rgba(255, 184, 0, 0.28);
+}
+
+.world-result-card {
+  background: linear-gradient(135deg, #111c48, #1e2d6e);
+  color: #fff;
+  border: 2px solid #d9a441;
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.world-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.world-big-icon {
+  font-size: 2.4rem;
+}
+
+.world-result-head h4 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.2rem;
+  color: #ffe066;
+}
+
+.world-result-head p {
+  font-size: 0.78rem;
+  color: #cbd5ff;
+}
+
+.world-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.metric-tile {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  color: #cbd5ff;
+}
+
+.metric-value {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.45rem;
+  color: #ffe066;
+}
+
+.metric-sub {
+  font-size: 0.71rem;
+  color: #93c5fd;
+}
+
+.world-note {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+/* Lab 2: Build-a-Rocket Workshop */
+.rocket-lab-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.part-group {
+  margin-bottom: 10px;
+}
+
+.part-group label {
+  display: block;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.86rem;
+  color: #1b2559;
+  margin-bottom: 5px;
+}
+
+.part-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.part-btn {
+  background: #f5f7ff;
+  border: 2px solid #cbd5ff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #1e2959;
+  cursor: pointer;
+}
+
+.part-btn.active {
+  background: #fff3c4;
+  border-color: var(--gold);
+}
+
+.rocket-stats-strip {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #eef2ff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.rocket-action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.rocket-status-msg {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #312e81;
+}
+
+.rocket-canvas-col {
+  display: flex;
+  justify-content: center;
+}
+
+#rocket-lab-canvas {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 16px;
+  border: 3px solid #26356b;
+  background: #060b21;
+}
+
+/* Lab 3: What-If Curiosity Deck */
+.whatif-card {
+  background: linear-gradient(145deg, #fffdf7, #f4f1ff);
+  border: 2px solid #c7d2fe;
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+
+.whatif-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #6b52ae;
+  margin-bottom: 8px;
+}
+
+.whatif-emoji {
+  font-size: 3.1rem;
+  margin-bottom: 6px;
+}
+
+.whatif-question {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.25rem;
+  color: #1b2559;
+  margin-bottom: 12px;
+}
+
+.whatif-answer {
+  background: #fff8db;
+  border: 2px solid #f4c84c;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #3d2a00;
+  margin-bottom: 14px;
+  animation: popIn 0.22s ease;
+}
+
+.whatif-actions {
+  margin-bottom: 14px;
+}
+
+.whatif-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .lab-sliders-row,
+  .world-metrics-grid,
+  .rocket-lab-layout {
+    grid-template-columns: 1fr;
+  }
+}
