@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cosmic Explorer: My Big Book of Space</title>
+  <title>Cosmic Explorer: Space Learning Library</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,23 +17,35 @@
     <!-- Top Control Bar -->
     <header class="top-bar">
       <div class="brand-cluster">
+        <button id="btn-library" class="icon-pill library-pill" title="Cosmic Library Bookshelf" aria-label="Open Cosmic Library">
+          <span>📚</span>
+          <span class="pill-label">Library</span>
+        </button>
+
         <button id="btn-toc" class="icon-pill" title="Chapters" aria-label="Open chapters menu">
           <span>📑</span>
           <span class="pill-label">Chapters</span>
         </button>
+
         <div class="brand-title">
-          <span class="brand-icon">🚀</span>
+          <span class="brand-icon" id="brand-icon">🚀</span>
           <div>
             <h1>Cosmic Explorer</h1>
-            <p class="brand-sub">My Big Book of Space</p>
+            <p class="brand-sub" id="brand-sub">Book 1: My Big Book of Space</p>
           </div>
         </div>
       </div>
 
       <div class="controls-cluster">
-        <button id="btn-profile" class="icon-pill profile-pill" title="Explorer Name">
+        <button id="btn-lab" class="icon-pill lab-pill" title="Space Discovery Lab">
+          <span>🧪</span>
+          <span class="pill-label">Space Lab</span>
+        </button>
+
+        <button id="btn-profile" class="icon-pill profile-pill" title="Explorer Rank & Profile">
           <span>👩‍🚀</span>
           <span id="explorer-name-badge">Space Explorer</span>
+          <span id="total-stars-pill" class="mini-star-tag">★ 1</span>
         </button>
 
         <button id="btn-secrets" class="icon-pill secrets-pill" title="Hidden Space Secrets">
@@ -97,7 +109,7 @@
     <!-- Hardcover Open Book Stage -->
     <main class="book-stage" id="book-stage">
       <div class="book-wrapper" id="book-wrapper">
-        <div class="book-hardcover">
+        <div class="book-hardcover" id="book-hardcover">
           <div class="book-spread" id="book-spread">
             <!-- LEFT PAGE: Story, Glossary Words, Fun Fact & Audio Controls -->
             <section class="book-page page-left" id="page-left" aria-label="Story Page">
@@ -145,21 +157,21 @@
                 </div>
               </div>
 
-              <!-- Hidden Space Secret Collectible (positioned dynamically per chapter) -->
+              <!-- Hidden Space Secret Collectible -->
               <button id="secret-spot" class="secret-spot hidden" title="What is hiding here?" aria-label="Hidden space secret"></button>
             </section>
 
             <!-- Realistic Center Book Spine -->
             <div class="book-spine" aria-hidden="true"></div>
 
-            <!-- RIGHT PAGE: 60fps Interactive Canvas OR Junior Astronaut Quiz -->
+            <!-- RIGHT PAGE: 60fps Interactive Canvas OR Book Quiz -->
             <section class="book-page page-right" id="page-right" aria-label="Interactive Space Page">
               <div class="page-top-meta">
                 <span class="interact-pill" id="interact-badge">✨ Interactive Lab</span>
                 <span class="page-number" id="page-num-right">2</span>
               </div>
 
-              <!-- Interactive Canvas View (Chapters 0-10) -->
+              <!-- Interactive Canvas View -->
               <div class="scene-wrapper" id="scene-wrapper">
                 <div class="canvas-frame">
                   <canvas id="scene-canvas" width="600" height="440"></canvas>
@@ -170,7 +182,7 @@
                 <div class="scene-controls" id="scene-controls"></div>
               </div>
 
-              <!-- Junior Astronaut Quiz & Badge View (Chapter 11) -->
+              <!-- Book Quiz & Downloadable Badge View -->
               <div class="quiz-wrapper hidden" id="quiz-wrapper">
                 <div id="quiz-stage"></div>
               </div>
@@ -209,6 +221,48 @@
     </button>
   </div>
 
+  <!-- Cosmic Library Bookshelf Hub Modal -->
+  <div id="library-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="library-title">
+    <div class="modal-card library-card">
+      <button class="modal-close" data-close="library-modal" aria-label="Close">✕</button>
+      <h3 id="library-title">📚 Cosmic Explorer Library</h3>
+
+      <!-- Astronaut Rank Progress Banner -->
+      <div id="rank-banner" class="rank-banner"></div>
+
+      <!-- Bookshelf Grid -->
+      <div id="library-grid" class="library-grid"></div>
+    </div>
+  </div>
+
+  <!-- Space Discovery Lab Modal (Hook for Priority 2: js/labs.js) -->
+  <div id="lab-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lab-title">
+    <div class="modal-card library-card">
+      <button class="modal-close" data-close="lab-modal" aria-label="Close">✕</button>
+      <div id="lab-container">
+        <h3 id="lab-title">🧪 Space Discovery Lab</h3>
+        <p class="modal-sub">Cosmo is assembling three hands-on space machines for your next upgrade!</p>
+        <div class="lab-preview-grid">
+          <div class="lab-preview-tile">
+            <div class="lab-preview-icon">⚖️</div>
+            <strong>Planet Weight &amp; Age Machine</strong>
+            <p>Find out how light you'd feel on the Moon and how old you'd be on Mercury!</p>
+          </div>
+          <div class="lab-preview-tile">
+            <div class="lab-preview-icon">🚀</div>
+            <strong>Build-a-Rocket Workshop</strong>
+            <p>Pick boosters, fuel tanks, and payloads—then test-launch your custom rocket!</p>
+          </div>
+          <div class="lab-preview-tile">
+            <div class="lab-preview-icon">🤔</div>
+            <strong>Ask Cosmo: "What If?" Deck</strong>
+            <p>15 wild space questions answered aloud in Indian English!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Tap-a-Word Glossary Modal -->
   <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-term">
     <div class="modal-card glossary-card">
@@ -226,7 +280,7 @@
     <div class="modal-card wide-card">
       <button class="modal-close" data-close="secrets-modal" aria-label="Close">✕</button>
       <h3 id="secrets-title">🔭 Cosmic Secrets Sticker Album</h3>
-      <p class="modal-sub">Every chapter hides a secret space treasure on the story page. Can you find all 11?</p>
+      <p class="modal-sub" id="secrets-sub">Every chapter hides a secret space treasure on the story page. Can you find them all?</p>
       <div id="secrets-grid" class="secrets-grid"></div>
     </div>
   </div>
@@ -240,17 +294,18 @@
     </div>
   </div>
 
-  <!-- Explorer Profile Modal -->
+  <!-- Explorer Profile & Rank Modal -->
   <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
     <div class="modal-card">
       <button class="modal-close" data-close="profile-modal" aria-label="Close">✕</button>
       <div class="glossary-emoji">👩‍🚀</div>
       <h3 id="profile-title">Who is Exploring Today?</h3>
-      <p class="modal-sub">Your name will appear on your Space Explorer Badge and save your stars!</p>
+      <div id="profile-rank-summary" class="profile-rank-summary"></div>
+      <p class="modal-sub">Your name appears on every Space Badge and saves your stars across all books!</p>
       <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter your name..." />
       <div class="modal-actions">
         <button id="btn-save-profile" class="btn-primary">Save Name 🚀</button>
-        <button id="btn-reset-progress" class="btn-danger-ghost">Reset Progress</button>
+        <button id="btn-reset-progress" class="btn-danger-ghost">Reset All Library Progress</button>
       </div>
     </div>
   </div>
@@ -258,12 +313,18 @@
   <!-- Toast Banner for Secret Finds & Achievements -->
   <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-  <!-- Classic script loading (works both locally via file:// and on GitHub Pages) -->
+  <!-- Book 1 Core Files (Untouched) -->
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/mascot.js"></script>
   <script src="js/scenes-part1.js"></script>
   <script src="js/scenes-part2.js"></script>
+
+  <!-- Book 2: Sky Shows & Earth's Secrets -->
+  <script src="js/book2-data.js"></script>
+  <script src="js/book2-scenes.js"></script>
+
+  <!-- Priority 2 (js/labs.js) & Priority 3 (js/book3-data.js, js/book3-scenes.js) plug in cleanly right above app.js -->
   <script src="js/app.js"></script>
 </body>
 </html>
