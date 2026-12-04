@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer — Interactive Canvas Scenes (Chapters 6–10)
-   (Scientifically Fact-Checked Edition)
+   (Final Corrected Edition)
    ========================================================= */
 window.CosmicScenes = window.CosmicScenes || {};
 
@@ -117,7 +117,6 @@ window.CosmicScenes = window.CosmicScenes || {};
       update(dt) {
         if (stage === "landing") {
           landerY += dt * 115;
-          // Kick up lunar dust puffs as Vikram nears ground
           if (landerY > 235) {
             dust.push({
               x: 195 + (Math.random() - 0.5) * 65,
@@ -151,7 +150,6 @@ window.CosmicScenes = window.CosmicScenes || {};
               tracks.push(roverX - 10);
             }
           }
-          // Check rock scanning
           for (const rk of rocks) {
             if (!rk.scanned && Math.abs(roverX - rk.x) < 28) {
               rk.scanned = true;
@@ -177,7 +175,6 @@ window.CosmicScenes = window.CosmicScenes || {};
       draw(ctx, w, h, t) {
         drawStarryBg(ctx, w, h, t, stars, "#04081a", "#111a3f");
 
-        // Earth rising beautifully in the lunar sky
         const eG = ctx.createRadialGradient(500, 86, 6, 510, 95, 34);
         eG.addColorStop(0, "#5cd4ff");
         eG.addColorStop(1, "#1e4fd6");
@@ -190,7 +187,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.ellipse(504, 88, 12, 8, -0.3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Moon South Pole Surface
         const moonGrad = ctx.createLinearGradient(0, 325, 0, h);
         moonGrad.addColorStop(0, "#cfd6e4");
         moonGrad.addColorStop(1, "#8d98b0");
@@ -199,20 +195,17 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.ellipse(w / 2, h + 75, 440, 165, 0, Math.PI, Math.PI * 2);
         ctx.fill();
 
-        // Craters
         ctx.fillStyle = "#9aa5bd";
         ctx.beginPath();
         ctx.ellipse(95, 378, 36, 10, 0, 0, Math.PI * 2);
         ctx.ellipse(340, 396, 48, 12, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Pragyan Wheel Prints in Lunar Dust
         ctx.fillStyle = "rgba(85, 96, 122, 0.65)";
         for (const tx of tracks) {
           ctx.fillRect(tx, 365, 7, 3);
         }
 
-        // Scannable Lunar Rocks (LIBS-confirmed elements)
         for (const rk of rocks) {
           ctx.fillStyle = rk.scanned ? "#38bdf8" : "#64748b";
           ctx.beginPath();
@@ -233,7 +226,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           }
         }
 
-        // Dust puffs
         for (const p of dust) {
           ctx.fillStyle = `rgba(220, 228, 240, ${p.life * 0.7})`;
           ctx.beginPath();
@@ -241,14 +233,12 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.fill();
         }
 
-        // VIKRAM LANDER (Golden Foil Body + 4 Legs + Tricolour Emblem)
         const vx = 185;
         const vy = landerY + (stage === "approach" ? Math.sin(t * 3) * 5 : 0);
 
         ctx.save();
         ctx.translate(vx, vy);
 
-        // Descent Thruster Flame
         if (stage === "landing" || stage === "approach") {
           const fl = stage === "landing" ? 42 + Math.sin(t * 35) * 10 : 18 + Math.sin(t * 20) * 5;
           ctx.fillStyle = "rgba(255, 165, 0, 0.85)";
@@ -260,7 +250,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.fill();
         }
 
-        // Landing Legs
         ctx.strokeStyle = "#e2e8f0";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -273,13 +262,12 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.moveTo(14, 28);
         ctx.lineTo(22, 68);
         ctx.stroke();
-        // Foot pads
+
         ctx.fillStyle = "#ffd54f";
         [-42, -22, 22, 42].forEach((fx) => {
           ctx.fillRect(fx - 7, 65, 14, 5);
         });
 
-        // Golden Multi-Layer Insulation Body
         const goldG = ctx.createLinearGradient(-34, -22, 34, 30);
         goldG.addColorStop(0, "#ffe57f");
         goldG.addColorStop(0.5, "#f59e0b");
@@ -292,7 +280,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Solar Panel & Dish Antenna on Top
         ctx.fillStyle = "#1e3a8a";
         ctx.fillRect(-24, -14, 18, 28);
         ctx.strokeStyle = "#e2e8f0";
@@ -306,7 +293,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.arc(0, -38, 9, Math.PI, 0);
         ctx.fill();
 
-        // Indian Flag on Vikram Lander
         ctx.fillStyle = "#ff9933";
         ctx.fillRect(4, -10, 22, 6);
         ctx.fillStyle = "#ffffff";
@@ -318,7 +304,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.arc(15, -1, 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ramp deployed when landed
         if (stage === "landed") {
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 5;
@@ -329,12 +314,10 @@ window.CosmicScenes = window.CosmicScenes || {};
         }
         ctx.restore();
 
-        // PRAGYAN 6-WHEELED ROVER (visible after landing)
         if (stage === "landed") {
           ctx.save();
           ctx.translate(roverX, 346);
 
-          // Scanning Laser Beam (LIBS)
           if (scanBeam > 0) {
             ctx.strokeStyle = "rgba(0, 255, 213, 0.85)";
             ctx.lineWidth = 3;
@@ -344,7 +327,6 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.stroke();
           }
 
-          // Tilted Blue Solar Panel Wing
           ctx.fillStyle = "#1d4ed8";
           ctx.strokeStyle = "#93c5fd";
           ctx.lineWidth = 2;
@@ -357,13 +339,11 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.fill();
           ctx.stroke();
 
-          // Rover Gold Body
           ctx.fillStyle = "#f59e0b";
           ctx.beginPath();
           ctx.roundRect(-18, -12, 36, 18, 4);
           ctx.fill();
 
-          // Camera Mast & Eyes
           ctx.fillStyle = "#e2e8f0";
           ctx.fillRect(10, -24, 5, 12);
           ctx.fillStyle = "#38bdf8";
@@ -371,7 +351,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.arc(15, -21, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // 3 visible wheels on front side (representing 6-wheel rocker-bogie)
           [-13, 0, 13].forEach((wx) => {
             ctx.fillStyle = "#334155";
             ctx.beginPath();
@@ -455,24 +434,22 @@ window.CosmicScenes = window.CosmicScenes || {};
         };
         helpers.setBadge(info[activity].badge);
         renderBtns();
+        this._renderBtns = renderBtns;
       },
       update() {},
       draw(ctx, w, h, t) {
-        // Space Station Interior Wall
         const wall = ctx.createLinearGradient(0, 0, 0, h);
         wall.addColorStop(0, "#1e2952");
         wall.addColorStop(1, "#111834");
         ctx.fillStyle = wall;
         ctx.fillRect(0, 0, w, h);
 
-        // Cabin Panels & Handrails
         ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
         ctx.lineWidth = 2;
         ctx.strokeRect(20, 20, w - 40, h - 40);
         ctx.fillStyle = "#334155";
         ctx.fillRect(36, 365, w - 72, 12);
 
-        // Big Round Cupola Window Showing Space + Earth Curve
         ctx.save();
         ctx.beginPath();
         ctx.arc(465, 145, 92, 0, Math.PI * 2);
@@ -494,13 +471,11 @@ window.CosmicScenes = window.CosmicScenes || {};
         ctx.arc(465, 145, 92, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Draw Friendly Kid Astronaut Performing Selected Activity
         const bob = activity === "exercise" ? Math.abs(Math.sin(t * 10)) * -10 : Math.sin(t * 2.2) * 8;
         const ax = activity === "sleep" ? 130 : 210;
         const ay = activity === "sleep" ? 215 : 230 + bob;
 
         if (activity === "sleep") {
-          // Wall-mounted Velcro Sleeping Bag!
           ctx.fillStyle = "#4f46e5";
           ctx.strokeStyle = "#a5b4fc";
           ctx.lineWidth = 3;
@@ -508,16 +483,16 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.roundRect(ax - 38, ay - 62, 76, 152, 24);
           ctx.fill();
           ctx.stroke();
-          // Velcro Wall Straps
+
           ctx.fillStyle = "#f59e0b";
           ctx.fillRect(ax - 54, ay - 26, 20, 10);
           ctx.fillRect(ax - 54, ay + 32, 20, 10);
-          // Happy Sleeping Head
+
           ctx.fillStyle = "#f7c79a";
           ctx.beginPath();
           ctx.arc(ax, ay - 48, 22, 0, Math.PI * 2);
           ctx.fill();
-          // Closed Peaceful Eyes
+
           ctx.strokeStyle = "#1e293b";
           ctx.lineWidth = 2.5;
           ctx.beginPath();
@@ -526,19 +501,17 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.beginPath();
           ctx.arc(ax + 8, ay - 50, 4, 0, Math.PI);
           ctx.stroke();
-          // Floating Zzz
+
           ctx.fillStyle = "#ffe066";
           ctx.font = "700 22px Fredoka, sans-serif";
           ctx.fillText("Z", ax + 34, ay - 70 - ((t * 18) % 30));
           ctx.font = "700 16px Fredoka, sans-serif";
           ctx.fillText("z", ax + 54, ay - 88 - ((t * 14) % 24));
         } else {
-          // Draw Standing/Floating Astronaut in Blue Crew Jumpsuit
           ctx.save();
           ctx.translate(ax, ay);
 
           if (activity === "exercise") {
-            // Space Treadmill + Bungee Straps
             ctx.fillStyle = "#475569";
             ctx.fillRect(-52, 78, 118, 18);
             ctx.strokeStyle = "#f59e0b";
@@ -551,7 +524,6 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.stroke();
           }
 
-          // Legs
           const stride = activity === "exercise" ? Math.sin(t * 10) * 18 : Math.sin(t * 2) * 5;
           ctx.strokeStyle = "#2563eb";
           ctx.lineWidth = 12;
@@ -563,43 +535,39 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.lineTo(14 + stride, 72);
           ctx.stroke();
 
-          // Torso
           ctx.fillStyle = "#3b82f6";
           ctx.beginPath();
           ctx.roundRect(-24, -22, 48, 60, 14);
           ctx.fill();
-          // Mission Patch
+
           ctx.fillStyle = "#ffb800";
           ctx.beginPath();
           ctx.arc(9, -6, 6, 0, Math.PI * 2);
           ctx.fill();
 
-          // Head & Smiling Face
           ctx.fillStyle = "#f7c79a";
           ctx.beginPath();
           ctx.arc(0, -46, 22, 0, Math.PI * 2);
           ctx.fill();
-          // Hair
+
           ctx.fillStyle = "#1e293b";
           ctx.beginPath();
           ctx.arc(0, -52, 21, Math.PI, Math.PI * 2);
           ctx.fill();
-          // Eyes
+
           ctx.fillStyle = "#0f172a";
           ctx.beginPath();
           ctx.arc(-8, -46, 3, 0, Math.PI * 2);
           ctx.arc(8, -46, 3, 0, Math.PI * 2);
           ctx.fill();
-          // Smile
+
           ctx.strokeStyle = "#7c2d12";
           ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.arc(0, -39, 7, 0.15 * Math.PI, 0.85 * Math.PI);
           ctx.stroke();
 
-          // Activity-Specific Props!
           if (activity === "eat") {
-            // Floating Soft Tortilla + Juice Pouch + Wiggly Juice Drop
             const tx = 65 + Math.sin(t * 2.5) * 14;
             const ty = -35 + Math.cos(t * 2.1) * 10;
             ctx.fillStyle = "#f4d08b";
@@ -610,7 +578,7 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.beginPath();
             ctx.arc(tx - 4, ty, 5, 0, Math.PI * 2);
             ctx.fill();
-            // Juice Pouch
+
             ctx.fillStyle = "#cbd5e1";
             ctx.fillRect(-68, -22, 26, 36);
             ctx.strokeStyle = "#f97316";
@@ -619,13 +587,12 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.moveTo(-55, -22);
             ctx.lineTo(-42, -38);
             ctx.stroke();
-            // Floating Orange Juice Drop
+
             ctx.fillStyle = "#fb923c";
             ctx.beginPath();
             ctx.arc(-34 + Math.sin(t * 4) * 5, -45, 7, 0, Math.PI * 2);
             ctx.fill();
           } else if (activity === "brush") {
-            // Toothbrush + Floating Sparkly Mint Water Bubble!
             const bx = 18 + Math.sin(t * 14) * 6;
             ctx.strokeStyle = "#38bdf8";
             ctx.lineWidth = 5;
@@ -635,7 +602,7 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.stroke();
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(bx - 4, -42, 10, 6);
-            // Floating Bubbles
+
             for (let i = 0; i < 4; i++) {
               ctx.fillStyle = "rgba(125, 249, 255, 0.65)";
               ctx.beginPath();
@@ -647,7 +614,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.restore();
         }
 
-        // Bottom Caption Bar
         ctx.fillStyle = "rgba(10, 16, 40, 0.85)";
         ctx.fillRect(28, h - 48, w - 56, 34);
         ctx.fillStyle = "#ffe066";
@@ -660,6 +626,8 @@ window.CosmicScenes = window.CosmicScenes || {};
         activity = order[(order.indexOf(activity) + 1) % order.length];
         helpers.sfx("pop");
         helpers.setBadge(info[activity].badge);
+        helpers.mascotSay(info[activity].tip, "curious");
+        if (this._renderBtns) this._renderBtns();
       }
     };
   })();
@@ -750,14 +718,12 @@ window.CosmicScenes = window.CosmicScenes || {};
         }
       },
       draw(ctx, w, h, t) {
-        // Futuristic Rounded Spaceship Cabin
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, "#17234d");
         bg.addColorStop(1, "#0d1533");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Two Round Space Windows
         [150, 450].forEach((wx) => {
           ctx.save();
           ctx.beginPath();
@@ -772,12 +738,10 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.stroke();
         });
 
-        // Cabin Frame Border
         ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
         ctx.lineWidth = 4;
         ctx.strokeRect(18, 18, w - 36, h - 36);
 
-        // Floating Toys & Objects
         for (const it of items) {
           ctx.save();
           ctx.translate(it.x, it.y);
@@ -834,20 +798,20 @@ window.CosmicScenes = window.CosmicScenes || {};
       orion: {
         name: "Orion the Hunter",
         stars: [
-          { x: 195, y: 105 }, // Betelgeuse shoulder
-          { x: 400, y: 120 }, // Bellatrix shoulder
-          { x: 325, y: 220 }, // Belt 1
-          { x: 295, y: 230 }, // Belt 2
-          { x: 265, y: 240 }, // Belt 3
-          { x: 215, y: 345 }, // Saiph foot
-          { x: 410, y: 335 }  // Rigel foot
+          { x: 195, y: 105 },
+          { x: 400, y: 120 },
+          { x: 325, y: 220 },
+          { x: 295, y: 230 },
+          { x: 265, y: 240 },
+          { x: 215, y: 345 },
+          { x: 410, y: 335 }
         ],
         extraEdges: [[0, 4], [1, 2], [2, 6], [4, 5]]
       }
     };
 
     let mode = "dipper";
-    let connected = 0; // number of stars connected so far (0..7)
+    let connected = 0;
 
     return {
       init(helpers) {
@@ -900,7 +864,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         const pts = pat.stars;
         const done = connected >= pts.length;
 
-        // Draw Connected Glowing Lines
         if (connected > 1) {
           ctx.save();
           ctx.strokeStyle = done ? "#ffe066" : "#67e8f9";
@@ -932,7 +895,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.restore();
         }
 
-        // Draw Numbered Target Stars
         pts.forEach((p, idx) => {
           const isLit = idx < connected;
           const isNext = idx === connected;
@@ -973,7 +935,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           return;
         }
         const target = pat.stars[connected];
-        // Generous 42px hit radius for small fingers
         if (Math.hypot(x - target.x, y - target.y) < 42) {
           connected++;
           if (connected >= pat.stars.length) {
@@ -1055,7 +1016,6 @@ window.CosmicScenes = window.CosmicScenes || {};
       },
       update(dt) {
         if (mode === "comet") {
-          // Gentle curve around central Sun
           const dx = 300 - comet.x;
           const dy = 220 - comet.y;
           const d2 = Math.max(4000, dx * dx + dy * dy);
@@ -1066,7 +1026,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           comet.x += comet.vx * dt;
           comet.y += comet.vy * dt;
 
-          // Keep comet nicely looping inside view
           if (comet.x < -80 || comet.x > 680 || comet.y < -80 || comet.y > 520) {
             comet = { x: 60, y: 95 + Math.random() * 140, vx: 140, vy: 35 };
           }
@@ -1085,7 +1044,6 @@ window.CosmicScenes = window.CosmicScenes || {};
         const cy = h / 2;
 
         if (mode === "comet") {
-          // Warm Glowing Sun in Center
           const sG = ctx.createRadialGradient(cx, cy, 8, cx, cy, 58);
           sG.addColorStop(0, "#fffde7");
           sG.addColorStop(0.55, "#ffb800");
@@ -1095,7 +1053,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.arc(cx, cy, 58, 0, Math.PI * 2);
           ctx.fill();
 
-          // Comet Glowing Tail ALWAYS pointing AWAY from the Sun!
           const awayAngle = Math.atan2(comet.y - cy, comet.x - cx);
           const distToSun = Math.hypot(comet.x - cx, comet.y - cy);
           const tailLen = Math.max(55, 185 - distToSun * 0.45);
@@ -1116,14 +1073,12 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.closePath();
           ctx.fill();
 
-          // Icy Comet Head
           ctx.fillStyle = "#e0f7ff";
           ctx.beginPath();
           ctx.arc(0, 0, 11, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         } else {
-          // Swirling Glowing Accretion Disk of Black Hole
           ctx.save();
           ctx.translate(cx, cy);
           for (let ring = 4; ring >= 1; ring--) {
@@ -1139,7 +1094,6 @@ window.CosmicScenes = window.CosmicScenes || {};
             ctx.stroke();
           }
 
-          // Pitch-Black Event Horizon Sphere
           ctx.fillStyle = "#000000";
           ctx.beginPath();
           ctx.arc(0, 0, 42, 0, Math.PI * 2);
@@ -1149,7 +1103,6 @@ window.CosmicScenes = window.CosmicScenes || {};
           ctx.stroke();
           ctx.restore();
 
-          // Spiraling Stardust Particles
           for (const p of particles) {
             const px = cx + Math.cos(p.angle) * p.dist;
             const py = cy + Math.sin(p.angle) * p.dist * 0.65;

@@ -1,8 +1,23 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Library & Master Controller
-   (Backtested & Corrected Edition)
+   (Final Corrected Edition)
    ========================================================= */
 (function () {
+  // Polyfill ctx.roundRect for older iPads / Android WebViews
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+      const raw = Array.isArray(radii) ? radii[0] : radii || 0;
+      const r = Math.max(0, Math.min(Number(raw) || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+
   const OLD_STORAGE_KEY = "cosmic_explorer_progress_v2";
   const STORAGE_KEY = "cosmic_explorer_progress_v3";
   const AUDIO = window.CosmicAudio;
@@ -20,7 +35,7 @@
   ];
 
   /* -------------------------------------------------------
-     Unified Book Registry (Book 1 untouched + Book 2 + Book 3+)
+     Unified Book Registry (Book 1 + Book 2 + Book 3+)
      ------------------------------------------------------- */
   function buildBookRegistry() {
     const registry = {};
@@ -70,7 +85,7 @@
   }
 
   const BOOKS = buildBookRegistry();
-  const BOOK_IDS = Object.keys(BOOKS);
+  const BOOK_IDS = Object.keys(BOOKS).sort();
 
   /* -------------------------------------------------------
      Persistent Multi-Book State + Automatic v2 -> v3 Migration
@@ -94,7 +109,7 @@
       activeBook: BOOK_IDS[0] || "book1",
       rate: 0.92,
       autoRead: false,
-      useMp3: true,
+      useMp3: false,
       labStars: 0,
       books: booksState
     };
@@ -130,7 +145,7 @@
         fresh.name = old.name || fresh.name;
         fresh.rate = typeof old.rate === "number" ? old.rate : fresh.rate;
         fresh.autoRead = !!old.autoRead;
-        fresh.useMp3 = typeof old.useMp3 === "boolean" ? old.useMp3 : true;
+        fresh.useMp3 = false;
         if (fresh.books.book1) {
           fresh.books.book1 = {
             currentChapter: Number(old.currentChapter) || 0,
@@ -156,6 +171,14 @@
   let quizIndex = 0;
   let quizScore = 0;
   let quizLocked = false;
+  let quizTimer = null;
+
+  function clearQuizTimer() {
+    if (quizTimer) {
+      clearTimeout(quizTimer);
+      quizTimer = null;
+    }
+  }
 
   // Cached DOM Elements
   const dom = {
@@ -295,6 +318,14 @@
     }, 3600);
   }
 
+  function closeModalElement(el) {
+    if (!el || el.classList.contains("hidden")) return;
+    el.classList.add("hidden");
+    if (el === dom.glossaryModal || el === dom.labModal) {
+      stopReading();
+    }
+  }
+
   /* -------------------------------------------------------
      Live Starfield Background Canvas
      ------------------------------------------------------- */
@@ -386,6 +417,7 @@
     const book = getActiveBook();
     const item = book.glossary[key];
     if (!item) return;
+    stopReading();
     activeGlossaryItem = item;
     dom.glossaryEmoji.textContent = item.emoji;
     dom.glossaryTerm.textContent = item.term;
@@ -502,6 +534,7 @@
      Cosmic Library Bookshelf Hub Modal
      ------------------------------------------------------- */
   function openLibraryModal() {
+    stopReading();
     const totalStars = computeTotalStars();
     const rank = getRankInfo(totalStars);
 
@@ -594,6 +627,7 @@
   function switchBook(bookId, startChapter = null) {
     if (!BOOKS[bookId]) return;
     stopReading();
+    clearQuizTimer();
     state.activeBook = bookId;
     saveState();
 
@@ -681,6 +715,7 @@
     if (!ch) return;
 
     stopReading();
+    clearQuizTimer();
 
     if (activeScene && typeof activeScene.cleanup === "function") {
       activeScene.cleanup();
@@ -769,6 +804,21 @@
       activeScene = (book.scenes && book.scenes[ch.id]) || null;
       if (activeScene && typeof activeScene.init === "function") {
         activeScene.init(sceneHelpers);
+      } else {
+        sceneHelpers.setControls([]);
+        sceneHelpers.setBadge("⚠️ Scene script not loaded");
+        const ctx = dom.sceneCanvas.getContext("2d");
+        ctx.fillStyle = "#0b1230";
+        ctx.fillRect(0, 0, dom.sceneCanvas.width, dom.sceneCanvas.height);
+        ctx.fillStyle = "#ffe066";
+        ctx.font = "700 18px Fredoka, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Scene missing for ${book.shortTitle || book.id}`, dom.sceneCanvas.width / 2, 200);
+        ctx.fillStyle = "#cbd5ff";
+        ctx.font = "600 14px Nunito, sans-serif";
+        const expected =
+          book.id === "book1" ? "scenes-part1.js & scenes-part2.js" : `${book.id}-scenes.js`;
+        ctx.fillText(`Check that js/${expected} is linked in index.html`, dom.sceneCanvas.width / 2, 232);
       }
     }
 
@@ -803,6 +853,7 @@
   }
 
   function startFreshQuiz() {
+    clearQuizTimer();
     const book = getActiveBook();
     quizQuestions = pickRandomQuiz(book, 6);
     quizIndex = 0;
@@ -812,6 +863,7 @@
   }
 
   function renderQuizStep() {
+    clearQuizTimer();
     if (quizIndex >= quizQuestions.length) {
       renderBadgeCelebration();
       return;
@@ -861,7 +913,8 @@
           AUDIO.speakText(`Good try! ${item.fact}`);
         }
 
-        setTimeout(() => {
+        quizTimer = setTimeout(() => {
+          quizTimer = null;
           quizIndex++;
           renderQuizStep();
         }, 2500);
@@ -877,7 +930,6 @@
     const cx = w / 2;
     const cy = h / 2;
 
-    // Deep Cosmic Backdrop tinted to active book (Book 1 blue, Book 2 teal, Book 3 purple)
     const bg = ctx.createRadialGradient(cx, cy, 30, cx, cy, 240);
     bg.addColorStop(
       0,
@@ -887,7 +939,6 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Twinkling Badge Stars
     ctx.fillStyle = "rgba(255, 244, 185, 0.85)";
     for (let i = 0; i < 42; i++) {
       const sx = ((i * 97) % (w - 24)) + 12;
@@ -897,7 +948,6 @@
       ctx.fill();
     }
 
-    // Golden Medal Outer Ring
     const goldG = ctx.createLinearGradient(40, 40, w - 40, h - 40);
     goldG.addColorStop(0, "#fff2a6");
     goldG.addColorStop(0.5, "#ffb800");
@@ -914,7 +964,6 @@
     ctx.arc(cx, cy, 158, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Indian Tricolour Accent Ribbon at Top
     ctx.fillStyle = "#ff9933";
     ctx.fillRect(cx - 48, 56, 96, 6);
     ctx.fillStyle = "#ffffff";
@@ -922,12 +971,10 @@
     ctx.fillStyle = "#138808";
     ctx.fillRect(cx - 48, 68, 96, 6);
 
-    // Book Emblem
     ctx.font = "66px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(book.badgeIcon || "🚀", cx, 150);
 
-    // Certificate Titles
     ctx.fillStyle = "#ffe066";
     ctx.font = "700 19px Fredoka, sans-serif";
     ctx.fillText(book.badgeLine1, cx, 196);
@@ -935,7 +982,6 @@
     ctx.font = "700 25px Fredoka, sans-serif";
     ctx.fillText(book.badgeLine2, cx, 228);
 
-    // Explorer Name Banner
     ctx.fillStyle = "#ffb800";
     ctx.beginPath();
     ctx.roundRect(56, 248, w - 112, 48, 24);
@@ -944,12 +990,10 @@
     ctx.font = "700 24px Fredoka, sans-serif";
     ctx.fillText(explorerName.slice(0, 18), cx, 280);
 
-    // Score & Secrets Earned
     ctx.fillStyle = "#cbd5ff";
     ctx.font = "700 15px Nunito, sans-serif";
     ctx.fillText(`Quiz: ${score}/${total}  •  Secrets: ${secretsFound}/${book.secrets.length}`, cx, 328);
 
-    // Stars Row
     ctx.font = "24px sans-serif";
     ctx.fillText("⭐ ⭐ ⭐ ⭐ ⭐", cx, 366);
   }
@@ -1123,6 +1167,7 @@
   }
 
   function openLabModal() {
+    stopReading();
     AUDIO.playSfx("sparkle");
     if (window.CosmicLabs && typeof window.CosmicLabs.open === "function") {
       window.CosmicLabs.open(dom.labContainer, window.CosmicApp);
@@ -1165,7 +1210,7 @@
           dom.secretsModal,
           dom.tocModal,
           dom.profileModal
-        ].forEach((m) => m.classList.add("hidden"));
+        ].forEach(closeModalElement);
       }
     });
 
@@ -1344,7 +1389,7 @@
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = document.getElementById(btn.dataset.close);
-        if (target) target.classList.add("hidden");
+        closeModalElement(target);
       });
     });
 
@@ -1357,7 +1402,7 @@
       dom.profileModal
     ].forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.classList.add("hidden");
+        if (e.target === backdrop) closeModalElement(backdrop);
       });
     });
   }
@@ -1387,6 +1432,7 @@
         onStart: () => MASCOT.setTalking(true),
         onEnd: () => MASCOT.setTalking(false)
       }),
+    stopSpeech: () => AUDIO.stopSpeech(),
     sfx: (type) => AUDIO.playSfx(type),
     mascotCheer: (msg) => MASCOT.cheer(msg)
   };
@@ -1421,6 +1467,7 @@
     startSceneLoop();
 
     renderChapter(getBookProgress().currentChapter || 0);
+    openLibraryModal();
   }
 
   document.addEventListener("DOMContentLoaded", init);

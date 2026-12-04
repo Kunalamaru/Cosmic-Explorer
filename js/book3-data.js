@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer — Book 3: Wild Wonders of Deep Space
-   (Scientifically Fact-Checked Edition)
+   (Backtested & Fact-Checked Edition)
    ========================================================= */
 window.COSMIC_BOOKS = window.COSMIC_BOOKS || {};
 
@@ -18,7 +18,6 @@ window.COSMIC_BOOKS.book3 = {
   badgeIcon: "🌌",
   quizChapterId: 7,
 
-  // Tap-a-Word Kid Glossary for Book 3
   glossary: {
     "nebula": {
       term: "Nebula",
@@ -118,7 +117,6 @@ window.COSMIC_BOOKS.book3 = {
     }
   },
 
-  // 7 Hidden Space Secrets (1 per chapter 0–6)
   secrets: [
     { chapter: 0, icon: "🌌", name: "Starlight Prism", pos: { bottom: "16px", right: "18px" } },
     { chapter: 1, icon: "✨", name: "Stardust Gold Nugget", pos: { top: "54px", right: "18px" } },
@@ -129,7 +127,6 @@ window.COSMIC_BOOKS.book3 = {
     { chapter: 6, icon: "🪶", name: "Feathered Dino Fossil", pos: { bottom: "66px", right: "16px" } }
   ],
 
-  // 8 Chapters (Cover + 6 Interactive Deep Space Labs + Final Deep Space Quiz)
   chapters: [
     {
       id: 0,
@@ -216,8 +213,8 @@ window.COSMIC_BOOKS.book3 = {
       interactBadge: "🔭 Exoplanet Explorer",
       hint: "Visit 4 real alien worlds discovered by astronomers outside our Solar System!",
       sentences: [
-        "Our eight planets are not alone! Astronomers have already found more than 5,500 real exoplanets orbiting distant stars across our galaxy!",
-        "On a world called Kepler-16b, two suns shine together in the sky—so if you stood there, you would cast TWO shadows at the same time!",
+        "Our eight planets are not alone! Astronomers have already found more than 6,000 real exoplanets orbiting distant stars across our galaxy!",
+        "On a gas giant called Kepler-16b, two suns shine together in the sky—so if you stood on a moon orbiting it, or floated in its clouds, you would cast TWO shadows at the same time!",
         "A sizzling world named 55 Cancri e orbits so close to its star that scientists believe a glowing ocean of melted lava covers its daytime side.",
         "And on deep-blue HD 189733b, fierce supersonic winds whip tiny scorching glass particles sideways—no wonder Earth feels so cozy!"
       ],
@@ -233,7 +230,7 @@ window.COSMIC_BOOKS.book3 = {
       title: "Giant Space Eyes",
       subtitle: "Hubble & The Golden James Webb Telescope!",
       interactBadge: "⬡ Unfold JWST Lab",
-      hint: "Unfold James Webb's 18 golden mirror hexagons, then switch between Visible and Infrared X-ray-like vision!",
+      hint: "Unfold James Webb's 18 golden mirror hexagons, then switch between Telescope and Infrared vision!",
       sentences: [
         "Earth's atmosphere blurs starlight and clouds block our view—so scientists launch giant space telescopes high above the sky!",
         "Since 1990, the Hubble Space Telescope has circled Earth snapping dazzling photographs of galaxies, planets, and colourful nebulae.",
@@ -243,7 +240,7 @@ window.COSMIC_BOOKS.book3 = {
       scale: "🎾 Giant Sunshade: To keep its cameras freezing cold, James Webb carries a shiny 5-layer silver sunshield as big as an entire tennis court!",
       fact: "A tiny thin coating of real gold covers James Webb's 18 mirrors because gold reflects infrared starlight better than almost any other metal!",
       mascotMood: "proud",
-      mascotTip: "Tap 'Unfold Golden Mirror!' first, then flip on Infrared Vision to see hidden baby stars shining inside the dust!"
+      mascotTip: "Tap 'Unfold 18 Golden Mirrors!' first, then flip on Infrared Vision to see hidden baby stars shining inside the dust!"
     },
     {
       id: 6,
@@ -286,7 +283,6 @@ window.COSMIC_BOOKS.book3 = {
     }
   ],
 
-  // 18-Question Fact-Checked Quiz Bank for Book 3 (6 picked fresh each game)
   quizBank: [
     {
       q: "☁️ What do astronomers call a giant glowing cloud of gas and dust where new stars are born?",
@@ -340,7 +336,7 @@ window.COSMIC_BOOKS.book3 = {
       q: "🪐 What is an 'Exoplanet'?",
       options: ["A moon inside Earth's atmosphere", "A planet orbiting a distant star outside our Solar System", "A spaceship engine", "A shooting star"],
       answer: 1,
-      fact: "Correct! Astronomers have already discovered more than 5,500 real exoplanets!"
+      fact: "Correct! Astronomers have already discovered more than 6,000 real exoplanets!"
     },
     {
       q: "🌅 What makes the real exoplanet Kepler-16b look like a movie sci-fi world?",
