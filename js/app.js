@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Library & Master Controller
-   (Books 1–4 + Cross-Book Trophy & Sticker Passport)
+   (Books 1–4 + Cross-Book Passport + Individual Child Profiles)
    ========================================================= */
 (function () {
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
@@ -21,6 +21,8 @@
   const STORAGE_KEY = "cosmic_explorer_progress_v3";
   const AUDIO = window.CosmicAudio;
   const MASCOT = window.CosmicMascot;
+
+  const AVATARS = ["👩‍🚀", "🧑‍🚀", "👨‍🚀", "🦊", "🐼", "🐯", "🦄", "🤖"];
 
   const RANKS = [
     { min: 0, icon: "🌱", title: "Space Cadet" },
@@ -96,19 +98,62 @@
     };
   }
 
-  function createFreshState() {
-    const booksState = {};
+  function createEmptyBooksMap() {
+    const map = {};
     BOOK_IDS.forEach((id) => {
-      booksState[id] = defaultBookProgress();
+      map[id] = defaultBookProgress();
     });
+    return map;
+  }
+
+  function makeChildProfile(name = "Space Explorer", age = 8, avatar = "👩‍🚀", booksObj = null, labStars = 0) {
+    const id = "child_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    const books = createEmptyBooksMap();
+    if (booksObj) {
+      BOOK_IDS.forEach((bId) => {
+        const bp = booksObj[bId];
+        if (bp) {
+          books[bId] = {
+            ...defaultBookProgress(),
+            ...bp,
+            visited: Array.isArray(bp.visited) ? bp.visited.slice() : [0],
+            secretsFound: Array.isArray(bp.secretsFound) ? bp.secretsFound.slice() : []
+          };
+        }
+      });
+    }
     return {
-      name: "Space Explorer",
+      id,
+      name: String(name || "Space Explorer").trim() || "Space Explorer",
+      age: Math.max(3, Math.min(18, Number(age) || 8)),
+      avatar: AVATARS.includes(avatar) ? avatar : "👩‍🚀",
+      labStars: Number(labStars) || 0,
+      books
+    };
+  }
+
+  function normalizeProfile(raw, idx = 0) {
+    const fallbackAvatar = AVATARS[idx % AVATARS.length];
+    const base = makeChildProfile(
+      raw && raw.name ? raw.name : "Space Explorer",
+      raw && raw.age ? raw.age : 8,
+      raw && raw.avatar ? raw.avatar : fallbackAvatar,
+      raw && raw.books ? raw.books : null,
+      raw && raw.labStars ? raw.labStars : 0
+    );
+    if (raw && raw.id) base.id = String(raw.id);
+    return base;
+  }
+
+  function createFreshState() {
+    const firstChild = makeChildProfile("Space Explorer", 8, "👩‍🚀", null, 0);
+    return {
+      activeChildId: firstChild.id,
+      profiles: [firstChild],
       activeBook: BOOK_IDS[0] || "book1",
       rate: 0.92,
       autoRead: false,
-      useMp3: false,
-      labStars: 0,
-      books: booksState
+      useMp3: false
     };
   }
 
@@ -118,40 +163,60 @@
       const rawV3 = localStorage.getItem(STORAGE_KEY);
       if (rawV3) {
         const parsed = JSON.parse(rawV3);
-        const merged = {
-          ...fresh,
-          ...parsed,
-          books: { ...fresh.books }
+        let profiles = [];
+
+        if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          profiles = parsed.profiles.map((p, i) => normalizeProfile(p, i));
+        } else {
+          // Migrate single-child v3 state into first child profile
+          const migrated = makeChildProfile(
+            parsed.name || "Space Explorer",
+            parsed.age || 8,
+            "👩‍🚀",
+            parsed.books || null,
+            parsed.labStars || 0
+          );
+          profiles = [migrated];
+        }
+
+        const activeChildId =
+          profiles.some((p) => p.id === parsed.activeChildId)
+            ? parsed.activeChildId
+            : profiles[0].id;
+
+        const activeBook = BOOKS[parsed.activeBook] ? parsed.activeBook : BOOK_IDS[0] || "book1";
+
+        return {
+          activeChildId,
+          profiles,
+          activeBook,
+          rate: typeof parsed.rate === "number" ? parsed.rate : 0.92,
+          autoRead: !!parsed.autoRead,
+          useMp3: false
         };
-        BOOK_IDS.forEach((id) => {
-          const bp = parsed.books && parsed.books[id];
-          merged.books[id] = {
-            ...defaultBookProgress(),
-            ...(bp || {}),
-            visited: Array.isArray(bp && bp.visited) ? bp.visited : [0],
-            secretsFound: Array.isArray(bp && bp.secretsFound) ? bp.secretsFound : []
-          };
-        });
-        if (!BOOKS[merged.activeBook]) merged.activeBook = BOOK_IDS[0];
-        return merged;
       }
 
       const rawV2 = localStorage.getItem(OLD_STORAGE_KEY);
       if (rawV2) {
         const old = JSON.parse(rawV2);
-        fresh.name = old.name || fresh.name;
-        fresh.rate = typeof old.rate === "number" ? old.rate : fresh.rate;
-        fresh.autoRead = !!old.autoRead;
-        fresh.useMp3 = false;
-        if (fresh.books.book1) {
-          fresh.books.book1 = {
+        const migratedBooks = createEmptyBooksMap();
+        if (migratedBooks.book1) {
+          migratedBooks.book1 = {
             currentChapter: Number(old.currentChapter) || 0,
             visited: Array.isArray(old.visited) ? old.visited : [0],
             secretsFound: Array.isArray(old.secretsFound) ? old.secretsFound : [],
             bestScore: Number(old.bestScore) || 0
           };
         }
-        return fresh;
+        const migrated = makeChildProfile(old.name || "Space Explorer", 8, "👩‍🚀", migratedBooks, 0);
+        return {
+          ...fresh,
+          activeChildId: migrated.id,
+          profiles: [migrated],
+          rate: typeof old.rate === "number" ? old.rate : 0.92,
+          autoRead: !!old.autoRead,
+          useMp3: false
+        };
       }
     } catch (_) {}
     return fresh;
@@ -163,6 +228,7 @@
   let toastTimer = null;
   let currentGlossaryRegex = null;
   let libraryViewMode = "shelf"; // shelf | passport
+  let selectedNewAvatar = "🧑‍🚀";
 
   let quizQuestions = [];
   let quizIndex = 0;
@@ -175,6 +241,18 @@
       clearTimeout(quizTimer);
       quizTimer = null;
     }
+  }
+
+  function getActiveChild() {
+    if (!Array.isArray(state.profiles) || !state.profiles.length) {
+      const def = makeChildProfile("Space Explorer", 8, "👩‍🚀");
+      state.profiles = [def];
+      state.activeChildId = def.id;
+    }
+    const found = state.profiles.find((p) => p.id === state.activeChildId);
+    if (found) return found;
+    state.activeChildId = state.profiles[0].id;
+    return state.profiles[0];
   }
 
   const dom = {
@@ -265,10 +343,12 @@
     return BOOKS[state.activeBook] || BOOKS[BOOK_IDS[0]];
   }
 
-  function getBookProgress(bookId) {
+  function getBookProgress(bookId, child = null) {
+    const prof = child || getActiveChild();
     const id = bookId || state.activeBook;
-    if (!state.books[id]) state.books[id] = defaultBookProgress();
-    return state.books[id];
+    if (!prof.books) prof.books = createEmptyBooksMap();
+    if (!prof.books[id]) prof.books[id] = defaultBookProgress();
+    return prof.books[id];
   }
 
   function saveState() {
@@ -277,10 +357,11 @@
     } catch (_) {}
   }
 
-  function computeTotalStars() {
-    let total = Number(state.labStars) || 0;
+  function computeTotalStars(child = null) {
+    const prof = child || getActiveChild();
+    let total = Number(prof.labStars) || 0;
     BOOK_IDS.forEach((id) => {
-      const bp = getBookProgress(id);
+      const bp = getBookProgress(id, prof);
       total += bp.visited ? bp.visited.length : 0;
       total += bp.secretsFound ? bp.secretsFound.length : 0;
       total += Number(bp.bestScore) || 0;
@@ -529,6 +610,7 @@
      Cosmic Library Bookshelf & Cross-Book Trophy Passport
      ------------------------------------------------------- */
   function renderPassportGrid(container) {
+    const child = getActiveChild();
     container.className = "passport-wrap";
     let totalSecretsFound = 0;
     let totalSecretsAll = 0;
@@ -536,7 +618,7 @@
 
     const badgeRows = BOOK_IDS.map((id) => {
       const book = BOOKS[id];
-      const bp = getBookProgress(id);
+      const bp = getBookProgress(id, child);
       totalSecretsFound += bp.secretsFound.length;
       totalSecretsAll += book.secrets.length;
       const unlockedBadge = bp.bestScore >= 4;
@@ -549,7 +631,7 @@
             <div class="passport-badge-title">${escapeHtml(book.shortTitle || book.title)}</div>
             <div class="passport-badge-sub">${
               unlockedBadge
-                ? `🏅 Earned! Best Quiz: ${bp.bestScore}/6`
+                ? `🏅 Earned by ${escapeHtml(child.name)}! Best Quiz: ${bp.bestScore}/6`
                 : `Score 4+/6 in Final Quiz to unlock (Best: ${bp.bestScore}/6)`
             }</div>
           </div>
@@ -560,7 +642,7 @@
 
     const allSecretTiles = BOOK_IDS.flatMap((id) => {
       const book = BOOKS[id];
-      const bp = getBookProgress(id);
+      const bp = getBookProgress(id, child);
       return book.secrets.map((sec) => {
         const found = bp.secretsFound.includes(sec.chapter);
         return `
@@ -575,11 +657,11 @@
 
     container.innerHTML = `
       <div class="passport-summary">
-        <span>🏅 Book Badges: <strong>${earnedBadges}/${BOOK_IDS.length}</strong></span>
-        <span>🔭 Total Secrets Collected: <strong>${totalSecretsFound}/${totalSecretsAll}</strong></span>
+        <span>${escapeHtml(child.avatar)} <strong>${escapeHtml(child.name)}</strong> • Badges: <strong>${earnedBadges}/${BOOK_IDS.length}</strong></span>
+        <span>🔭 Secrets Collected: <strong>${totalSecretsFound}/${totalSecretsAll}</strong></span>
       </div>
       <div class="passport-badges-grid">${badgeRows}</div>
-      <h4 class="passport-section-heading">✨ All Secrets Across Every Book</h4>
+      <h4 class="passport-section-heading">✨ ${escapeHtml(child.name)}'s Secrets Across Every Book</h4>
       <div class="secrets-grid">${allSecretTiles}</div>
     `;
 
@@ -593,15 +675,23 @@
 
   function openLibraryModal() {
     stopReading();
-    const totalStars = computeTotalStars();
+    const child = getActiveChild();
+    const totalStars = computeTotalStars(child);
     const rank = getRankInfo(totalStars);
+
+    const switcherChips = state.profiles
+      .map(
+        (p) =>
+          `<button type="button" class="child-switch-chip ${p.id === child.id ? "active" : ""}" data-switch-child="${p.id}">${escapeHtml(p.avatar)} ${escapeHtml(p.name)} ★${computeTotalStars(p)}</button>`
+      )
+      .join("");
 
     dom.rankBanner.innerHTML = `
       <div class="rank-left">
         <span class="rank-icon">${rank.current.icon}</span>
         <div>
-          <div class="rank-title">${escapeHtml(state.name)} • ${rank.current.title}</div>
-          <div class="rank-sub">Total Library Stars Earned: ★ ${totalStars}</div>
+          <div class="rank-title">${escapeHtml(child.avatar)} ${escapeHtml(child.name)} (${child.age}y) • ${rank.current.title}</div>
+          <div class="rank-sub">Personal Stars Earned: ★ ${totalStars}</div>
         </div>
       </div>
       <div class="rank-progress-wrap">
@@ -616,7 +706,19 @@
         <button type="button" id="btn-mode-shelf" class="scene-btn ${libraryViewMode === "shelf" ? "active" : ""}">📚 Bookshelf</button>
         <button type="button" id="btn-mode-passport" class="scene-btn ${libraryViewMode === "passport" ? "active" : ""}">🏅 Trophy Passport</button>
       </div>
+      ${
+        state.profiles.length > 1
+          ? `<div class="child-switch-strip" style="width:100%;">${switcherChips}</div>`
+          : ""
+      }
     `;
+
+    dom.rankBanner.querySelectorAll("[data-switch-child]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchChildProfile(btn.dataset.switchChild);
+        openLibraryModal();
+      });
+    });
 
     dom.rankBanner.querySelector("#btn-mode-shelf").addEventListener("click", () => {
       libraryViewMode = "shelf";
@@ -641,7 +743,7 @@
 
     BOOK_IDS.forEach((id) => {
       const book = BOOKS[id];
-      const bp = getBookProgress(id);
+      const bp = getBookProgress(id, child);
       const totalChapters = book.chapters.length;
       const visitedCount = bp.visited.length;
       const totalSecrets = book.secrets.length;
@@ -680,6 +782,21 @@
     });
 
     dom.libraryModal.classList.remove("hidden");
+  }
+
+  function switchChildProfile(childId) {
+    if (!state.profiles.some((p) => p.id === childId)) return;
+    stopReading();
+    clearQuizTimer();
+    state.activeChildId = childId;
+    saveState();
+
+    const child = getActiveChild();
+    const bp = getBookProgress(state.activeBook, child);
+    updateHeaderBadges();
+    renderChapter(bp.currentChapter || 0, "next");
+    AUDIO.playSfx("sparkle");
+    showToast(`${child.avatar} Switched to ${child.name}'s Explorer Profile!`);
   }
 
   function switchBook(bookId, startChapter = null) {
@@ -1064,6 +1181,7 @@
   }
 
   function renderBadgeCelebration() {
+    const child = getActiveChild();
     const book = getActiveBook();
     const bp = getBookProgress();
     if (quizScore > bp.bestScore) {
@@ -1077,16 +1195,16 @@
     const nextBook = nextBookId ? BOOKS[nextBookId] : null;
 
     AUDIO.playSfx("fanfare");
-    MASCOT.cheer(`Hurray, ${state.name}! You scored ${quizScore} out of ${quizQuestions.length}!`);
+    MASCOT.cheer(`Hurray, ${child.name}! You scored ${quizScore} out of ${quizQuestions.length}!`);
     AUDIO.speakText(
-      `Congratulations, ${state.name}! You scored ${quizScore} out of ${quizQuestions.length} and earned your ${book.badgeLine1} ${book.badgeLine2} Badge!`
+      `Congratulations, ${child.name}! You scored ${quizScore} out of ${quizQuestions.length} and earned your ${book.badgeLine1} ${book.badgeLine2} Badge!`
     );
 
     dom.quizStage.innerHTML = `
       <div class="quiz-card badge-preview-box">
         <h3>🎉 Mission Accomplished!</h3>
         <p style="font-size:0.9rem;color:#4b587c;">
-          You scored <strong>${quizScore}/${quizQuestions.length}</strong> (Best: ${bp.bestScore}/${quizQuestions.length})!
+          <strong>${escapeHtml(child.name)}</strong> scored <strong>${quizScore}/${quizQuestions.length}</strong> (Best: ${bp.bestScore}/${quizQuestions.length})!
         </p>
         <canvas id="badge-canvas" width="420" height="420"></canvas>
         <div class="scene-controls">
@@ -1102,11 +1220,11 @@
     `;
 
     const badgeCanvas = document.getElementById("badge-canvas");
-    drawExplorerBadge(badgeCanvas, book, state.name, quizScore, quizQuestions.length, bp.secretsFound.length);
+    drawExplorerBadge(badgeCanvas, book, child.name, quizScore, quizQuestions.length, bp.secretsFound.length);
 
     document.getElementById("btn-download-badge").addEventListener("click", () => {
       const link = document.createElement("a");
-      const safeName = state.name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "space_explorer";
+      const safeName = child.name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "space_explorer";
       link.download = `${safeName}_${book.id}_badge.png`;
       link.href = badgeCanvas.toDataURL("image/png");
       link.click();
@@ -1130,18 +1248,126 @@
   }
 
   /* -------------------------------------------------------
-     Top Bar Badges, Voice Popover & Modals
+     Top Bar Badges, Voice Popover & Child Profile Switcher
      ------------------------------------------------------- */
   function updateHeaderBadges() {
+    const child = getActiveChild();
     const book = getActiveBook();
     const bp = getBookProgress();
-    const totalStars = computeTotalStars();
+    const totalStars = computeTotalStars(child);
 
-    dom.explorerNameBadge.textContent = state.name;
+    dom.explorerNameBadge.textContent = `${child.avatar} ${child.name}`;
     dom.totalStarsPill.textContent = `★ ${totalStars}`;
     dom.secretsCount.textContent = `${bp.secretsFound.length}/${book.secrets.length}`;
     dom.btnAutoRead.classList.toggle("active", state.autoRead);
     dom.btnAutoRead.setAttribute("aria-pressed", String(state.autoRead));
+  }
+
+  function renderProfileModalContent() {
+    const child = getActiveChild();
+    const r = getRankInfo(computeTotalStars(child));
+    selectedNewAvatar = AVATARS.find((a) => a !== child.avatar) || "🧑‍🚀";
+
+    dom.profileRankSummary.textContent = `${child.avatar} ${child.name} • ${r.current.icon} ${r.current.title} • ★ ${r.stars} Stars`;
+    dom.inputExplorerName.value = child.name;
+
+    let rosterHost = document.getElementById("child-profiles-panel");
+    if (!rosterHost) {
+      rosterHost = document.createElement("div");
+      rosterHost.id = "child-profiles-panel";
+      rosterHost.className = "child-profiles-panel";
+      dom.inputExplorerName.insertAdjacentElement("afterend", rosterHost);
+    }
+
+    const profileCards = state.profiles
+      .map((p) => {
+        const isAct = p.id === child.id;
+        return `
+          <div class="child-profile-row ${isAct ? "active" : ""}">
+            <button type="button" class="child-pick-btn" data-pick-child="${p.id}">
+              <span>${escapeHtml(p.avatar)}</span>
+              <span><strong>${escapeHtml(p.name)}</strong> (${p.age}y) • ★${computeTotalStars(p)}</span>
+            </button>
+            ${
+              state.profiles.length > 1
+                ? `<button type="button" class="child-del-btn" data-del-child="${p.id}" title="Remove profile">🗑️</button>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+
+    const avatarChoices = AVATARS.map(
+      (av) =>
+        `<button type="button" class="avatar-choice-btn ${av === selectedNewAvatar ? "active" : ""}" data-av="${av}">${av}</button>`
+    ).join("");
+
+    rosterHost.innerHTML = `
+      <div class="child-roster-heading">Switch Explorer Profile</div>
+      <div class="child-roster-list">${profileCards}</div>
+      <div class="child-create-box">
+        <div class="child-roster-heading">Add Another Child Profile</div>
+        <div class="avatar-choice-row">${avatarChoices}</div>
+        <div class="child-create-inputs">
+          <input id="input-new-child-name" class="text-input compact-input" type="text" maxlength="24" placeholder="Child's name (e.g. Tanish)" />
+          <input id="input-new-child-age" class="text-input compact-input age-input" type="number" min="3" max="18" value="7" />
+          <button type="button" id="btn-add-child-profile" class="scene-btn active">+ Add</button>
+        </div>
+      </div>
+    `;
+
+    rosterHost.querySelectorAll("[data-pick-child]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.pickChild;
+        dom.profileModal.classList.add("hidden");
+        switchChildProfile(targetId);
+      });
+    });
+
+    rosterHost.querySelectorAll("[data-del-child]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delId = btn.dataset.delChild;
+        if (state.profiles.length <= 1) return;
+        const target = state.profiles.find((p) => p.id === delId);
+        if (!confirm(`Remove ${target ? target.name : "this"} profile and their saved stars?`)) return;
+        state.profiles = state.profiles.filter((p) => p.id !== delId);
+        if (state.activeChildId === delId) {
+          state.activeChildId = state.profiles[0].id;
+        }
+        saveState();
+        updateHeaderBadges();
+        renderProfileModalContent();
+        renderChapter(getBookProgress().currentChapter || 0);
+      });
+    });
+
+    rosterHost.querySelectorAll("[data-av]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedNewAvatar = btn.dataset.av;
+        rosterHost.querySelectorAll("[data-av]").forEach((b) => b.classList.toggle("active", b.dataset.av === selectedNewAvatar));
+      });
+    });
+
+    rosterHost.querySelector("#btn-add-child-profile").addEventListener("click", () => {
+      const nameInput = rosterHost.querySelector("#input-new-child-name");
+      const ageInput = rosterHost.querySelector("#input-new-child-age");
+      const cleanName = (nameInput.value || "").trim();
+      if (!cleanName) {
+        showToast("Please enter the child's name first!");
+        nameInput.focus();
+        return;
+      }
+      const created = makeChildProfile(cleanName, Number(ageInput.value) || 7, selectedNewAvatar);
+      state.profiles.push(created);
+      state.activeChildId = created.id;
+      saveState();
+      dom.profileModal.classList.add("hidden");
+      updateHeaderBadges();
+      switchBook(BOOK_IDS[0], 0);
+      AUDIO.playSfx("fanfare");
+      MASCOT.cheer(`Namaste ${created.name}! Your personal Space Explorer profile is ready!`);
+    });
   }
 
   function populateVoiceMenu(info) {
@@ -1189,9 +1415,11 @@
   }
 
   function openSecretsModal() {
+    stopReading();
+    const child = getActiveChild();
     const book = getActiveBook();
-    const bp = getBookProgress();
-    dom.secretsTitle.textContent = `🔭 ${book.shortTitle || book.title} — Secrets`;
+    const bp = getBookProgress(book.id, child);
+    dom.secretsTitle.textContent = `🔭 ${escapeHtml(child.name)} • ${book.shortTitle || book.title} — Secrets`;
     dom.secretsSub.textContent = `Every chapter hides a secret treasure on the story page. Found ${bp.secretsFound.length} of ${book.secrets.length}!`;
     dom.secretsGrid.innerHTML = "";
 
@@ -1202,7 +1430,7 @@
       tile.className = "secret-tile" + (unlocked ? " unlocked" : "");
       tile.innerHTML = `
         <div class="secret-tile-icon">${unlocked ? sec.icon : "❔"}</div>
-        <div class="secret-tile-name">${unlocked ? sec.name : "Hidden Secret"}</div>
+        <div class="secret-tile-name">${unlocked ? escapeHtml(sec.name) : "Hidden Secret"}</div>
         <div class="secret-tile-ch">${ch ? ch.badge : ""}</div>
       `;
       dom.secretsGrid.appendChild(tile);
@@ -1211,6 +1439,7 @@
   }
 
   function openTocModal() {
+    stopReading();
     const book = getActiveBook();
     const bp = getBookProgress();
     dom.tocTitle.textContent = `📑 ${book.title}`;
@@ -1221,7 +1450,7 @@
       btn.type = "button";
       btn.className = "toc-item" + (idx === bp.currentChapter ? " current" : "");
       const star = bp.visited.includes(idx) ? "★" : "";
-      btn.innerHTML = `<span>${ch.icon}</span><span>${ch.badge}: ${ch.title} ${star}</span>`;
+      btn.innerHTML = `<span>${ch.icon}</span><span>${ch.badge}: ${escapeHtml(ch.title)} ${star}</span>`;
       btn.addEventListener("click", () => {
         dom.tocModal.classList.add("hidden");
         goToChapter(idx, idx >= bp.currentChapter ? "next" : "prev");
@@ -1240,9 +1469,6 @@
     dom.labModal.classList.remove("hidden");
   }
 
-  /* -------------------------------------------------------
-     Event Wiring
-     ------------------------------------------------------- */
   function bindEvents() {
     dom.btnLibrary.addEventListener("click", () => {
       libraryViewMode = "shelf";
@@ -1263,7 +1489,7 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
       const bp = getBookProgress();
       if (e.key === "ArrowRight") goToChapter(bp.currentChapter + 1, "next");
       if (e.key === "ArrowLeft") goToChapter(bp.currentChapter - 1, "prev");
@@ -1368,8 +1594,9 @@
     });
 
     dom.btnTestVoice.addEventListener("click", () => {
+      const child = getActiveChild();
       AUDIO.speakText(
-        `Namaste ${state.name}! I am your Cosmic Explorer narrator. Let us explore space together!`,
+        `Namaste ${child.name}! I am your Cosmic Explorer narrator. Let us explore space together!`,
         {
           onStart: () => MASCOT.setTalking(true),
           onEnd: () => MASCOT.setTalking(false)
@@ -1416,29 +1643,29 @@
     });
 
     dom.btnProfile.addEventListener("click", () => {
+      stopReading();
       AUDIO.playSfx("click");
-      const r = getRankInfo(computeTotalStars());
-      dom.profileRankSummary.textContent = `${r.current.icon} Rank: ${r.current.title}  •  ★ ${r.stars} Stars`;
-      dom.inputExplorerName.value = state.name;
+      renderProfileModalContent();
       dom.profileModal.classList.remove("hidden");
       dom.inputExplorerName.focus();
     });
 
     dom.btnSaveProfile.addEventListener("click", () => {
+      const child = getActiveChild();
       const val = dom.inputExplorerName.value.trim();
-      state.name = val || "Space Explorer";
+      child.name = val || "Space Explorer";
       saveState();
       updateHeaderBadges();
       dom.profileModal.classList.add("hidden");
       AUDIO.playSfx("sparkle");
-      MASCOT.cheer(`Welcome aboard, Captain ${state.name}!`);
+      MASCOT.cheer(`Welcome aboard, Captain ${child.name}!`);
     });
 
     dom.btnResetProgress.addEventListener("click", () => {
-      if (confirm("Reset all collected stars, secrets, lab awards, and best quiz scores across all books?")) {
-        const keepName = state.name;
-        state = createFreshState();
-        state.name = keepName;
+      const child = getActiveChild();
+      if (confirm(`Reset ${child.name}'s stars, secrets, lab awards, and best quiz scores?`)) {
+        child.labStars = 0;
+        child.books = createEmptyBooksMap();
         saveState();
         if (window.CosmicLabs && typeof window.CosmicLabs.reset === "function") {
           window.CosmicLabs.reset();
@@ -1449,7 +1676,7 @@
         updateHeaderBadges();
         dom.profileModal.classList.add("hidden");
         switchBook(BOOK_IDS[0], 0);
-        showToast("🔄 Library progress reset! Ready for a fresh cosmic journey!");
+        showToast(`🔄 Reset ${child.name}'s progress! Ready for a fresh cosmic journey!`);
       }
     });
 
@@ -1475,18 +1702,21 @@
   }
 
   window.CosmicApp = {
-    getExplorerName: () => state.name,
+    getExplorerName: () => getActiveChild().name,
+    getActiveChild: () => ({ ...getActiveChild() }),
+    getAllChildren: () => state.profiles.map((p) => ({ id: p.id, name: p.name, age: p.age, avatar: p.avatar })),
     getTotalStars: () => computeTotalStars(),
     addLabStars(count = 1, reason = "") {
-      const prevRank = getRankInfo(computeTotalStars()).current.title;
-      state.labStars = (Number(state.labStars) || 0) + count;
+      const child = getActiveChild();
+      const prevRank = getRankInfo(computeTotalStars(child)).current.title;
+      child.labStars = (Number(child.labStars) || 0) + count;
       saveState();
       updateHeaderBadges();
-      const newRank = getRankInfo(computeTotalStars()).current;
+      const newRank = getRankInfo(computeTotalStars(child)).current;
       if (newRank.title !== prevRank) {
-        showToast(`🎖️ Rank Up: ${newRank.icon} ${newRank.title}!`);
+        showToast(`🎖️ Rank Up for ${child.name}: ${newRank.icon} ${newRank.title}!`);
       } else if (reason) {
-        showToast(`⭐ +${count} Lab Star: ${reason}`);
+        showToast(`⭐ +${count} Lab Star (${child.name}): ${reason}`);
       }
     },
     showToast,
