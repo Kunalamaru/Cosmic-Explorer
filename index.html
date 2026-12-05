@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=11" />
+  <link rel="stylesheet" href="css/styles.css?v=12" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -40,7 +40,7 @@
           <span class="pill-label">Space Lab</span>
         </button>
 
-        <button id="btn-profile" class="icon-pill profile-pill" title="Explorer Rank & Profile">
+        <button id="btn-profile" class="icon-pill profile-pill" title="Child Profiles, Rank & Name">
           <span>👩‍🚀</span>
           <span id="explorer-name-badge">Space Explorer</span>
           <span id="total-stars-pill" class="mini-star-tag">★ 1</span>
@@ -254,13 +254,13 @@
     <div class="modal-card">
       <button class="modal-close" data-close="profile-modal" aria-label="Close">✕</button>
       <div class="glossary-emoji">👩‍🚀</div>
-      <h3 id="profile-title">Who is Exploring Today?</h3>
+      <h3 id="profile-title">Child Profiles &amp; Explorer Rank</h3>
       <div id="profile-rank-summary" class="profile-rank-summary"></div>
-      <p class="modal-sub">Your name appears on every Space Badge and saves your stars across all books!</p>
-      <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter your name..." />
+      <p class="modal-sub">Active child's name appears on Space Badges and saves stars separately per child!</p>
+      <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter active child's name..." />
       <div class="modal-actions">
-        <button id="btn-save-profile" class="btn-primary">Save Name 🚀</button>
-        <button id="btn-reset-progress" class="btn-danger-ghost">Reset All Library Progress</button>
+        <button id="btn-save-profile" class="btn-primary">Save Active Name 🚀</button>
+        <button id="btn-reset-progress" class="btn-danger-ghost">Reset Active Child's Progress</button>
       </div>
     </div>
   </div>
@@ -268,31 +268,31 @@
   <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
   <!-- Shared NASA / ISRO Photorealistic Graphics Engine -->
-  <script src="js/gfx-engine.js?v=11"></script>
+  <script src="js/gfx-engine.js?v=12"></script>
 
   <!-- Book 1 -->
-  <script src="js/data.js?v=11"></script>
-  <script src="js/audio.js?v=11"></script>
-  <script src="js/mascot.js?v=11"></script>
-  <script src="js/scenes-part1.js?v=11"></script>
-  <script src="js/scenes-part2.js?v=11"></script>
+  <script src="js/data.js?v=12"></script>
+  <script src="js/audio.js?v=12"></script>
+  <script src="js/mascot.js?v=12"></script>
+  <script src="js/scenes-part1.js?v=12"></script>
+  <script src="js/scenes-part2.js?v=12"></script>
 
   <!-- Book 2 -->
-  <script src="js/book2-data.js?v=11"></script>
-  <script src="js/book2-scenes.js?v=11"></script>
+  <script src="js/book2-data.js?v=12"></script>
+  <script src="js/book2-scenes.js?v=12"></script>
 
   <!-- Space Discovery Lab (7-Tab STEM Playground) -->
-  <script src="js/labs.js?v=11"></script>
+  <script src="js/labs.js?v=12"></script>
 
   <!-- Book 3 -->
-  <script src="js/book3-data.js?v=11"></script>
-  <script src="js/book3-scenes.js?v=11"></script>
+  <script src="js/book3-data.js?v=12"></script>
+  <script src="js/book3-scenes.js?v=12"></script>
 
   <!-- Book 4: Future Space Cities -->
-  <script src="js/book4-data.js?v=11"></script>
-  <script src="js/book4-scenes.js?v=11"></script>
+  <script src="js/book4-data.js?v=12"></script>
+  <script src="js/book4-scenes.js?v=12"></script>
 
   <!-- Master Multi-Book Controller -->
-  <script src="js/app.js?v=11"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
