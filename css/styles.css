@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Space Learning Library
-   Complete Master Stylesheet (Books 1–4 + Space Lab)
+   Complete Master Stylesheet (Books 1–4 + 7-Tab Lab + Passport)
    ========================================================= */
 
 :root {
@@ -60,9 +60,6 @@ button {
   display: none !important;
 }
 
-/* ---------------------------------------------------------
-   1. Deep-Space Animated Starfield & App Shell
-   --------------------------------------------------------- */
 #starfield-canvas {
   position: fixed;
   inset: 0;
@@ -83,9 +80,7 @@ button {
   gap: 10px;
 }
 
-/* ---------------------------------------------------------
-   2. Top Control Bar & Indian Voice Popover
-   --------------------------------------------------------- */
+/* Top Control Bar & Indian Voice Popover */
 .top-bar {
   display: flex;
   align-items: center;
@@ -200,7 +195,6 @@ button {
   color: #fde68a;
 }
 
-/* Voice Popover */
 .voice-anchor {
   position: relative;
 }
@@ -298,9 +292,7 @@ button {
   line-height: 1.35;
 }
 
-/* ---------------------------------------------------------
-   3. Hardcover Open Book Stage & 4 Book Themes
-   --------------------------------------------------------- */
+/* Hardcover Open Book Stage & 4 Book Themes */
 .book-stage {
   flex: 1;
   display: flex;
@@ -316,7 +308,6 @@ button {
   perspective: 1800px;
 }
 
-/* Book 1 Default: Royal Indigo Space Hardcover */
 .book-hardcover {
   background: linear-gradient(135deg, #312e81, #4f46e5 52%, #1e1b4b);
   border: 3px solid #ffd54f;
@@ -326,19 +317,16 @@ button {
   transition: background 0.35s ease, border-color 0.35s ease;
 }
 
-/* Book 2: Cosmic Teal Hardcover */
 .book-hardcover.theme-teal {
   background: linear-gradient(135deg, #115e59, #0d9488 52%, #134e4a);
   border-color: #5eead4;
 }
 
-/* Book 3: Deep Space Purple Hardcover */
 .book-hardcover.theme-purple {
   background: linear-gradient(135deg, #4c1d95, #7c3aed 52%, #2e1065);
   border-color: #c4b5fd;
 }
 
-/* Book 4: Future Space Cities Emerald Hardcover */
 .book-hardcover.theme-emerald {
   background: linear-gradient(135deg, #065f46, #047857 52%, #064e3b);
   border-color: #34d399;
@@ -440,9 +428,7 @@ button {
   color: #8b7e66;
 }
 
-/* ---------------------------------------------------------
-   4. Left Story Page, Glossary Words & Read-Aloud Bar
-   --------------------------------------------------------- */
+/* Left Story Page, Glossary Words & Read-Aloud Bar */
 .story-scroll {
   flex: 1;
   overflow-y: auto;
@@ -637,7 +623,6 @@ button {
   }
 }
 
-/* Hidden Space Secret Collectible */
 .secret-spot {
   position: absolute;
   width: 34px;
@@ -677,9 +662,7 @@ button {
   }
 }
 
-/* ---------------------------------------------------------
-   5. Right Interactive Canvas Page & Quiz / Badge View
-   --------------------------------------------------------- */
+/* Right Interactive Canvas Page & Quiz / Badge View */
 .scene-wrapper {
   flex: 1;
   display: flex;
@@ -693,9 +676,9 @@ button {
   aspect-ratio: 600 / 440;
   border-radius: 16px;
   overflow: hidden;
-  background: #05091d;
-  border: 2.5px solid #cbd5e1;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+  background: #020512;
+  border: 2.5px solid #94a3b8;
+  box-shadow: 0 12px 28px rgba(4, 9, 26, 0.34);
 }
 
 #scene-canvas {
@@ -734,7 +717,6 @@ button {
   text-align: center;
 }
 
-/* Compact wrapping controls — fits 2 to 11 buttons cleanly (including Book 4 City Game) */
 .scene-controls {
   display: flex;
   flex-wrap: wrap;
@@ -766,7 +748,6 @@ button {
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
 }
 
-/* Quiz & Downloadable PNG Badge Stage */
 .quiz-wrapper {
   flex: 1;
   display: flex;
@@ -879,9 +860,7 @@ button {
   color: #a5b4fc;
 }
 
-/* ---------------------------------------------------------
-   6. Bottom Star Trail Bar & Cosmo Mascot Widget
-   --------------------------------------------------------- */
+/* Bottom Star Trail Bar & Cosmo Mascot Widget */
 .star-trail-bar {
   display: flex;
   align-items: center;
@@ -965,7 +944,6 @@ button {
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
 }
 
-/* Reactive Cosmo the Space Pup Mascot */
 .mascot-widget {
   position: fixed;
   right: 16px;
@@ -1042,9 +1020,7 @@ button {
   }
 }
 
-/* ---------------------------------------------------------
-   7. Modals: Cosmic Library Bookshelf, Rank, Glossary, TOC
-   --------------------------------------------------------- */
+/* Modals, Bookshelf & Cross-Book Trophy Passport */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1143,13 +1119,12 @@ button {
   font-weight: 600;
 }
 
-/* Astronaut Rank Banner (Inside Library Modal) */
 .rank-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
   padding: 14px 18px;
   margin-bottom: 16px;
   border-radius: 18px;
@@ -1183,9 +1158,9 @@ button {
 }
 
 .rank-progress-wrap {
-  min-width: 220px;
+  min-width: 185px;
   flex: 1;
-  max-width: 310px;
+  max-width: 260px;
 }
 
 .rank-next-label {
@@ -1210,7 +1185,12 @@ button {
   transition: width 0.35s ease;
 }
 
-/* Cosmic Library Bookshelf Grid (4 Books Side-by-Side / 2x2) */
+.library-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .library-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -1239,10 +1219,6 @@ button {
 .book-card.active-book {
   border-color: #ffb800;
   box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.35), 0 10px 24px rgba(15, 23, 42, 0.12);
-}
-
-.book-card.coming-soon {
-  opacity: 0.72;
 }
 
 .book-card-cover {
@@ -1320,14 +1296,70 @@ button {
   box-shadow: 0 5px 14px rgba(245, 158, 11, 0.3);
 }
 
-.book-card-action:disabled {
-  background: #cbd5e1;
-  color: #64748b;
-  box-shadow: none;
-  cursor: not-allowed;
+/* Cross-Book Trophy & Sticker Passport */
+.passport-wrap {
+  text-align: left;
 }
 
-/* Glossary, Secrets Album, TOC & Profile */
+.passport-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #eef2ff;
+  border: 1.5px solid #c7d2fe;
+  font-size: 0.9rem;
+  color: #1e293b;
+  margin-bottom: 12px;
+}
+
+.passport-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.passport-badge-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+}
+
+.passport-badge-card.unlocked {
+  background: #fffbeb;
+  border-color: #fbbf24;
+}
+
+.passport-badge-icon {
+  font-size: 1.8rem;
+}
+
+.passport-badge-title {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.95rem;
+  color: #182042;
+}
+
+.passport-badge-sub {
+  font-size: 0.78rem;
+  color: #475569;
+  font-weight: 700;
+}
+
+.passport-section-heading {
+  font-size: 1.05rem;
+  color: #182042;
+  margin-bottom: 10px;
+}
+
 .glossary-emoji {
   font-size: 3rem;
   margin-bottom: 6px;
@@ -1351,6 +1383,7 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
   gap: 10px;
+  text-align: center;
 }
 
 .secret-tile {
@@ -1452,24 +1485,22 @@ button {
   align-items: center;
 }
 
-/* ---------------------------------------------------------
-   8. Space Discovery Lab (Weight & Age, Rocket, What-If)
-   --------------------------------------------------------- */
+/* Space Discovery Lab */
 .lab-tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
 .lab-tab {
-  padding: 9px 16px;
+  padding: 8px 13px;
   border-radius: 999px;
   background: #eef2ff;
   border: 1.5px solid #c7d2fe;
   color: #312e81;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 600;
 }
 
@@ -1609,7 +1640,6 @@ button {
   line-height: 1.45;
 }
 
-/* Rocket Builder Workshop */
 .rocket-lab-layout {
   display: grid;
   grid-template-columns: 1.25fr 320px;
@@ -1696,7 +1726,6 @@ button {
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
 }
 
-/* Ask Cosmo What-If Curiosity Deck */
 .whatif-card {
   max-width: 640px;
   margin: 0 auto;
@@ -1751,9 +1780,6 @@ button {
   gap: 8px;
 }
 
-/* ---------------------------------------------------------
-   9. Toast Banner & Responsive Breakpoints
-   --------------------------------------------------------- */
 .toast-banner {
   position: fixed;
   bottom: 76px;

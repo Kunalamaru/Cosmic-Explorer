@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer — Book 4 Interactive Canvas Scenes (Ch 0–3)
-   NASA & ISRO Photorealistic Graphics Edition (Requires gfx-engine.js)
+   NASA & ISRO Photorealistic Graphics + City Builder v2
    ========================================================= */
 window.COSMIC_BOOK_SCENES = window.COSMIC_BOOK_SCENES || {};
 
@@ -13,7 +13,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Metallic Pressurized Cabin Hull
     const bodyG = ctx.createLinearGradient(0, -24, 0, 12);
     bodyG.addColorStop(0, "#f8fafc");
     bodyG.addColorStop(0.6, "#cbd5e1");
@@ -25,7 +24,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
     ctx.fill();
     ctx.stroke();
 
-    // Panoramic Cockpit Viewport
     const winG = ctx.createLinearGradient(12, -18, 34, -4);
     winG.addColorStop(0, "#e0f2fe");
     winG.addColorStop(0.5, "#38bdf8");
@@ -34,10 +32,8 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
     G.roundRectPath(ctx, 12, -17, 22, 13, 4);
     ctx.fill();
 
-    // Gold MLI Fuel-Cell Rear Pack
     G.drawGoldFoil(ctx, -34, -16, 16, 18, 3);
 
-    // 3 Visible Mesh Lunar Wheels (6-Wheel Chassis)
     [-24, 0, 24].forEach((wx) => {
       ctx.fillStyle = "#1e293b";
       ctx.beginPath();
@@ -128,7 +124,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           bottom: "#0b1c36"
         });
 
-        // Photorealistic Blue Marble Earth Hanging Over Lunar City
         G.drawEarthNASA(ctx, 90, 96, 44, t, {
           rot: t * 0.08,
           lightAngle: -Math.PI * 0.72,
@@ -137,17 +132,14 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         });
         G.drawLensFlare(ctx, 64, 74, 48, "rgba(120, 205, 255, 0.32)");
 
-        // Sunlit LRO South Pole Crater Terrain
         G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 312 });
 
-        // Pressurized Connecting Tunnels
         const tunG = ctx.createLinearGradient(0, 298, 0, 312);
         tunG.addColorStop(0, "#f1f5f9");
         tunG.addColorStop(1, "#64748b");
         ctx.fillStyle = tunG;
         ctx.fillRect(175, 299, 250, 12);
 
-        // 3 Geodesic Pressurized Habitat & Bio-Domes
         const domes = [
           { x: 180, y: 312, r: 44, tint: "rgba(52, 211, 153, 0.42)", rim: "#6ee7b7" },
           { x: 300, y: 312, r: 62, tint: "rgba(56, 189, 248, 0.44)", rim: "#bae6fd" },
@@ -172,28 +164,24 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fill();
           ctx.stroke();
 
-          // Geodesic structural ribs
           ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.ellipse(d.x, d.y, d.r * 0.45, d.r, 0, Math.PI, 0);
           ctx.stroke();
 
-          // Illuminated interior city windows
           ctx.fillStyle = "#fde047";
           for (let wx = -d.r * 0.48; wx <= d.r * 0.48; wx += 14) {
             ctx.fillRect(d.x + wx - 3.5, d.y - 17, 7, 11);
           }
         }
 
-        // Tall Sunlit Solar Array Towers on Crater Rim
         [78, 522].forEach((sx) => {
           ctx.fillStyle = "#cbd5e1";
           ctx.fillRect(sx - 3, 256, 6, 62);
           G.drawSolarPanel(ctx, sx - 28, 260, 56, 22, 5, 2);
         });
 
-        // Curved Earth-to-Moon Supply Shuttles
         for (const sh of shuttles) {
           const p = Math.min(1, sh.prog);
           const x = sh.x + (sh.tx - sh.x) * p;
@@ -223,7 +211,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fill();
         }
 
-        // Pressurized Lunar Cruiser patrolling the foreground road
         const rx = ((t * 48) % 690) - 45;
         drawPressurizedRover(ctx, rx, 356, 0.65, "#34d399");
 
@@ -309,13 +296,11 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         });
 
         if (cur.id === "docking") {
-          // Orbital Earth Limb Beneath SpaDeX Satellites
           G.drawEarthNASA(ctx, 300, 625, 340, t, { rot: t * 0.04, lightAngle: -Math.PI * 0.72 });
 
           const gap = Math.max(0, Math.abs(Math.sin(t * 0.68)) * 140 - 12);
           const locked = gap <= 2;
 
-          // Left ISRO SpaDeX Chaser Satellite (SDX01)
           ctx.save();
           ctx.translate(248 - gap * 0.5, 204);
           G.drawSolarPanel(ctx, -38, -88, 22, 62, 2, 5);
@@ -325,7 +310,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillRect(24, -14, 18, 28);
           ctx.restore();
 
-          // Right Target Satellite (SDX02)
           ctx.save();
           ctx.translate(352 + gap * 0.5, 204);
           G.drawSolarPanel(ctx, 16, -88, 22, 62, 2, 5);
@@ -369,7 +353,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
             ctx.stroke();
           }
 
-          // Robotic Sintering Gantry Arm + High-Energy Laser
           const headX = 300 + Math.sin(t * 4.8) * 62;
           const headY = 320 - layers * 16 - 24;
           ctx.strokeStyle = "#f59e0b";
@@ -389,7 +372,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.stroke();
           G.drawLensFlare(ctx, headX, headY + 26, 22, "rgba(255, 224, 102, 0.85)");
         } else if (cur.id === "farm") {
-          // Pressurized Hydroponic Growth Chamber
           ctx.fillStyle = "#0d1633";
           G.roundRectPath(ctx, 92, 68, 416, 292, 20);
           ctx.fill();
@@ -419,7 +401,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         } else if (cur.id === "water") {
           G.drawSurfaceTerrain(ctx, w, h, "moonNight", { horizonY: 282 });
 
-          // Shadowed South Pole Water Ice Vein
           const iceG = ctx.createRadialGradient(228, 340, 8, 228, 340, 78);
           iceG.addColorStop(0, "#e0f2fe");
           iceG.addColorStop(0.55, "#38bdf8");
@@ -429,7 +410,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.ellipse(228, 340, 78, 22, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Gold-Foil Robotic Ice Extractor Rig
           G.drawGoldFoil(ctx, 198, 232, 60, 40, 6);
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 6;
@@ -451,7 +431,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.arc(dropX, 252, 6, 0, Math.PI * 2);
           ctx.fill();
 
-          // 95% ECLSS Water & Oxygen Recycler
           ctx.fillStyle = "#0c4a6e";
           ctx.strokeStyle = "#7dd3fc";
           ctx.lineWidth = 2.6;
@@ -466,10 +445,8 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillText("Clean Water", 472, 256);
           ctx.fillText("& Oxygen!", 472, 274);
         } else {
-          // Freezing 14-Day Lunar Night Surface
           G.drawSurfaceTerrain(ctx, w, h, "moonNight", { horizonY: 312 });
 
-          // Frosted Asleep Solar Array
           G.drawSolarPanel(ctx, 72, 242, 92, 36, 5, 2);
           ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
           ctx.fillRect(72, 242, 92, 36);
@@ -479,7 +456,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillText("🌑 Solar Asleep", 118, 230);
           ctx.fillText("(14-Day Night)", 118, 296);
 
-          // Glowing Compact Fission Nuclear Power Core
           const pulse = 58 + Math.sin(t * 4) * 8;
           const glow = ctx.createRadialGradient(294, 266, 10, 294, 266, pulse);
           glow.addColorStop(0, "rgba(52, 211, 153, 0.85)");
@@ -498,7 +474,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.font = "34px sans-serif";
           ctx.fillText("⚛️", 294, 280);
 
-          // Power Conduit Feeding Warm Lit Habitat Dome
           ctx.strokeStyle = "#34d399";
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -621,7 +596,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           bottom: "#0d1a3b"
         });
 
-        // Program Title Header
         ctx.fillStyle = "rgba(6, 12, 34, 0.86)";
         G.roundRectPath(ctx, 72, 52, 456, 38, 12);
         ctx.fill();
@@ -634,7 +608,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         ctx.fillText(cur.title, w / 2, 77);
 
         if (cur.id === "india") {
-          // Photorealistic Blue Marble Earth Horizon + 5-Module Bharatiya Antariksh Station
           G.drawEarthNASA(ctx, 300, 590, 305, t, {
             rot: t * 0.05,
             lightAngle: -Math.PI * 0.72,
@@ -644,7 +617,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
           ctx.save();
           ctx.translate(300, 206 + Math.sin(t * 2) * 5);
-          // 5 Cylindrical Pressurized Modules
           const modG = ctx.createLinearGradient(0, -18, 0, 18);
           modG.addColorStop(0, "#ffffff");
           modG.addColorStop(0.6, "#cbd5e1");
@@ -655,7 +627,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           G.roundRectPath(ctx, -22, -56, 44, 112, 10);
           ctx.fill();
 
-          // Indian Tricolour Band on BAS Core Module
           ctx.fillStyle = "#ff9933";
           ctx.fillRect(-18, -11, 36, 7.5);
           ctx.fillStyle = "#ffffff";
@@ -663,14 +634,12 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillStyle = "#138808";
           ctx.fillRect(-18, 4, 36, 7.5);
 
-          // Twin Photovoltaic Solar Wings
           G.drawSolarPanel(ctx, -156, -68, 40, 136, 4, 8);
           G.drawSolarPanel(ctx, 116, -68, 40, 136, 4, 8);
           ctx.restore();
         } else if (cur.id === "usa") {
           G.drawSurfaceTerrain(ctx, w, h, "moon", { horizonY: 312 });
 
-          // Tall Artemis Starship/HLS-Style Lunar Lander
           const lg = ctx.createLinearGradient(142, 0, 198, 0);
           lg.addColorStop(0, "#94a3b8");
           lg.addColorStop(0.4, "#ffffff");
@@ -687,7 +656,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.lineTo(208, 326);
           ctx.stroke();
 
-          // Artemis South Pole Habitat Dome + Solar Tower
           ctx.fillStyle = "rgba(59, 130, 246, 0.34)";
           ctx.strokeStyle = "#93c5fd";
           ctx.lineWidth = 2.6;
@@ -759,7 +727,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         } else {
           G.drawSurfaceTerrain(ctx, w, h, "mars", { horizonY: 306 });
 
-          // UAE Hope Probe Orbiting Above Mars
           ctx.save();
           ctx.translate(474, 146 + Math.sin(t * 2) * 8);
           G.drawSolarPanel(ctx, -56, -8, 38, 16, 4, 2);
@@ -767,7 +734,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           G.drawGoldFoil(ctx, -16, -15, 32, 30, 5);
           ctx.restore();
 
-          // Sleek Mars 2117 Bio-Domes
           [
             { x: 204, r: 50 },
             { x: 300, r: 72 },
@@ -803,6 +769,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
   /* =========================================================
      SCENE 3: MINI-GAME — DESIGN, LAUNCH & FIX YOUR SPACE CITY!
+     (With One-Tap "Fix All Shortfalls" & Post-Win Emergency Drills)
      ========================================================= */
   scenes[3] = (function () {
     const stars = G.makeSpectralStars(115, 600, 440, 403);
@@ -882,12 +849,19 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
       }
     ];
 
+    const ALERTS = [
+      "☀️ SOLAR FLARE ALERT! 3D Regolith Shield & Night Core absorbed 100% of radiation!",
+      "💧 WATER PIPE CHECK! Closed-Loop Ice Recycler rerouted water at 96% efficiency!",
+      "🚐 ROVER RESCUE DRILL! Pressurized Rover guided astronauts safely back to Habitat Dome!"
+    ];
+
     let world = "moon"; // moon | mars
     let built = { hab: true, solar: true };
     let phase = "build"; // build | testing | shortfall | success
     let testTimer = 0;
     let shortfalls = [];
     let fireworks = [];
+    let alertBanner = "";
 
     function countBuilt() {
       return MODULES.filter((m) => built[m.id]).length;
@@ -949,6 +923,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         testTimer = 0;
         shortfalls = [];
         fireworks = [];
+        alertBanner = "";
         this._helpers = helpers;
 
         const renderBtns = () => {
@@ -974,6 +949,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
                 world = world === "moon" ? "mars" : "moon";
                 phase = "build";
                 shortfalls = [];
+                alertBanner = "";
                 helpers.sfx("swoosh");
                 renderBtns();
               }
@@ -993,6 +969,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               onClick: () => {
                 if (phase === "testing") return;
                 built[m.id] = !built[m.id];
+                alertBanner = "";
                 if (phase === "shortfall" || phase === "success") {
                   phase = "build";
                   shortfalls = shortfalls.filter((s) => s.id !== m.id);
@@ -1005,6 +982,33 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               }
             });
           });
+
+          if (shortfalls.length > 0 && phase !== "testing") {
+            btns.push({
+              label: "⚡ Fix All Shortfalls",
+              onClick: () => {
+                MODULES.forEach((m) => (built[m.id] = true));
+                shortfalls = [];
+                phase = "build";
+                helpers.sfx("sparkle");
+                helpers.mascotSay("All missing safety systems integrated! Press Re-Test City now!", "excited");
+                renderBtns();
+              }
+            });
+          }
+
+          if (phase === "success") {
+            btns.push({
+              label: "🚨 Emergency Drill",
+              onClick: () => {
+                alertBanner = ALERTS[Math.floor(Math.random() * ALERTS.length)];
+                spawnCityFirework(300, 110);
+                helpers.sfx("sparkle");
+                helpers.mascotCheer(alertBanner);
+                helpers.speak(alertBanner);
+              }
+            });
+          }
 
           btns.push({
             label:
@@ -1019,6 +1023,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               phase = "testing";
               testTimer = 0;
               shortfalls = [];
+              alertBanner = "";
               helpers.sfx("rocket");
               helpers.setBadge("🔍 Stage 1/3: Testing Daily Life Support & Power...");
               renderBtns();
@@ -1031,6 +1036,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
               built = {};
               phase = "build";
               shortfalls = [];
+              alertBanner = "";
               helpers.sfx("click");
               renderBtns();
             }
@@ -1067,7 +1073,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
                 this._helpers.sfx("boing");
                 const first = shortfalls[0];
                 this._helpers.mascotSay(
-                  `Shortfall spotted! ${first.msg} Tap the pulsing orange pad or button below to fix it!`,
+                  `Shortfall spotted! ${first.msg} Tap any ⚠️ button or 'Fix All Shortfalls' below!`,
                   "curious"
                 );
                 this._helpers.speak(
@@ -1111,7 +1117,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         const isRadTest = phase === "testing" && testTimer >= 3.0;
         const isMoon = world === "moon";
 
-        // Sky
         if (isMoon) {
           G.drawDeepSpace(ctx, w, h, t, stars, {
             top: isNightTest ? "#010208" : "#020512",
@@ -1127,17 +1132,14 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           });
         }
 
-        // Distant Sun (dims during 14-day lunar night or Mars dust storm!)
         if (!isNightTest) {
           G.drawSunSDO(ctx, 522, 86, 22, t, { coronaScale: 2.3, streamers: false });
         }
 
-        // Photorealistic Planetary Surface Terrain
         G.drawSurfaceTerrain(ctx, w, h, isMoon ? (isNightTest ? "moonNight" : "moon") : "mars", {
           horizonY: 196
         });
 
-        // Connecting Power & Pipe Conduits
         const habMod = MODULES[0];
         if (built.hab) {
           MODULES.slice(1).forEach((m) => {
@@ -1154,7 +1156,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
         const missingIds = new Set(shortfalls.map((s) => s.id));
 
-        // 7 Blueprint Surface Pads & High-Detail Hardware Modules
         for (const m of MODULES) {
           const isBuilt = !!built[m.id];
           const isMissing = missingIds.has(m.id);
@@ -1276,13 +1277,11 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillText(`${m.icon} ${m.short}`, m.x, m.y + 34);
         }
 
-        // Animated Pressurized Rover cruising when Comms+Rover Pad is built!
         if (built.comms && (phase === "success" || phase === "build")) {
           const rx = 120 + ((t * 42) % 360);
           drawPressurizedRover(ctx, rx, 372, 0.56, "#38bdf8");
         }
 
-        // Stage 1 Diagnostic Scan Beam
         if (phase === "testing" && testTimer < 1.5) {
           const sx = (testTimer / 1.5) * w;
           const beam = ctx.createLinearGradient(sx - 42, 0, sx + 10, 0);
@@ -1292,7 +1291,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillRect(sx - 42, 0, 52, h);
         }
 
-        // Stage 2 Hazard Visuals (Lunar Frost or Mars Dust Storm)
         if (isNightTest) {
           if (isMoon) {
             ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
@@ -1319,7 +1317,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           }
         }
 
-        // Stage 3 Radiation & Meteoroid Shower
         if (isRadTest) {
           for (let i = 0; i < 6; i++) {
             const prog = (testTimer * 1.4 + i * 0.25) % 1;
@@ -1343,7 +1340,6 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         }
         ctx.globalAlpha = 1;
 
-        // SHORTFALL REPORT OVERLAY
         if (phase === "shortfall" && shortfalls.length > 0) {
           ctx.fillStyle = "rgba(5, 10, 30, 0.93)";
           G.roundRectPath(ctx, 44, 58, 512, 316, 18);
@@ -1363,7 +1359,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
 
           ctx.fillStyle = "#cbd5ff";
           ctx.font = "600 12.5px Nunito, sans-serif";
-          ctx.fillText("Integrate the missing systems below (⚠️ buttons) and press Re-Test!", w / 2, 114);
+          ctx.fillText("Integrate the missing systems below (or tap '⚡ Fix All Shortfalls') & Re-Test!", w / 2, 114);
 
           const shown = shortfalls.slice(0, 4);
           shown.forEach((sf, i) => {
@@ -1394,17 +1390,19 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
           ctx.fillText("👆 Tap this box (or any ⚠️ button below) to start fixing!", w / 2, 358);
         }
 
-        const footText =
-          phase === "success"
-            ? `🎉 100% SELF-SUSTAINING ${isMoon ? "MOON" : "MARS"} CITY! Try switching worlds too!`
-            : phase === "testing"
-            ? "🔬 Running live space survival simulations..."
-            : `Tap any pad on ${isMoon ? "the Moon" : "Mars"} (or buttons below) to build, then Launch!`;
+        const crewCount = built.hab ? (built.farm && built.water ? 24 : 6) : 0;
+        const footText = alertBanner
+          ? alertBanner
+          : phase === "success"
+          ? `🎉 100% SELF-SUSTAINING ${isMoon ? "MOON" : "MARS"} CITY • Crew Capacity: ${crewCount} Astronauts!`
+          : phase === "testing"
+          ? "🔬 Running live space survival simulations..."
+          : `Tap any pad on ${isMoon ? "the Moon" : "Mars"} (or buttons below) to build, then Launch!`;
 
         G.drawTelemetryHUD(ctx, w, h, {
-          tag: `${isMoon ? "MOON SOUTH POLE" : "MARS CRATER"} • ${countBuilt()}/7`,
+          tag: `${isMoon ? "MOON" : "MARS"} • ${countBuilt()}/7 • CREW ${crewCount}`,
           accent: phase === "success" ? "rgba(253, 224, 71, 0.85)" : "rgba(52, 211, 153, 0.62)",
-          barBg: phase === "success" ? "rgba(5, 150, 105, 0.94)" : "rgba(4, 9, 26, 0.88)",
+          barBg: alertBanner ? "rgba(180, 83, 9, 0.94)" : phase === "success" ? "rgba(5, 150, 105, 0.94)" : "rgba(4, 9, 26, 0.88)",
           caption: footText
         });
       },
@@ -1421,6 +1419,7 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
         for (const m of MODULES) {
           if (Math.hypot(x - m.x, y - m.y) < m.r + 10) {
             built[m.id] = !built[m.id];
+            alertBanner = "";
             if (phase === "success") phase = "build";
             shortfalls = shortfalls.filter((s) => s.id !== m.id);
             helpers.sfx(built[m.id] ? "sparkle" : "click");

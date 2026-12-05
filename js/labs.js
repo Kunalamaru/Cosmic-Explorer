@@ -1,8 +1,6 @@
 /* =========================================================
    Cosmic Explorer — Space Discovery Lab (Full 7-Tab STEM Playground)
-   1. Weight & Age   2. Build a Rocket   3. Ask Cosmo: What If?
-   4. Scale & Travel 5. Orbit Slingshot  6. Signal & Sound
-   7. Suit & Hazards
+   (Visual Spacesuit Canvas + Calibrated Physics & Audio)
    ========================================================= */
 window.CosmicLabs = (function () {
   const G = window.CosmicGfx || null;
@@ -26,10 +24,10 @@ window.CosmicLabs = (function () {
           readCards: Array.isArray(p.readCards) ? p.readCards : [],
           travelDest: p.travelDest || "moon",
           travelVeh: p.travelVeh || "rocket",
-          orbitSpeed: Number(p.orbitSpeed) || 56,
+          orbitSpeed: Number(p.orbitSpeed) || 54,
           orbitAngle: Number(p.orbitAngle) || 0,
           orbitBody: p.orbitBody || "earth",
-          airPct: Number(p.airPct) || 100,
+          airPct: p.airPct !== undefined ? Number(p.airPct) : 100,
           dopplerDir: p.dopplerDir || "approach",
           signalMsg: p.signalMsg || "NAMASTE",
           suitLayers: p.suitLayers || {
@@ -50,7 +48,7 @@ window.CosmicLabs = (function () {
       readCards: [],
       travelDest: "moon",
       travelVeh: "rocket",
-      orbitSpeed: 56,
+      orbitSpeed: 54,
       orbitAngle: 0,
       orbitBody: "earth",
       airPct: 100,
@@ -90,10 +88,11 @@ window.CosmicLabs = (function () {
   }
 
   /* -------------------------------------------------------
-     Shared Animation Loop Cleanup
+     Shared Animation & Audio Probe Cleanup
      ------------------------------------------------------- */
   let labAnimId = null;
   let activeAudioCtx = null;
+  let audioCloseTimer = null;
 
   function stopLabAnim() {
     if (labAnimId) {
@@ -103,8 +102,14 @@ window.CosmicLabs = (function () {
   }
 
   function closeAudioProbe() {
+    if (audioCloseTimer) {
+      clearTimeout(audioCloseTimer);
+      audioCloseTimer = null;
+    }
     if (activeAudioCtx) {
-      try { activeAudioCtx.close(); } catch (_) {}
+      try {
+        activeAudioCtx.close();
+      } catch (_) {}
       activeAudioCtx = null;
     }
   }
@@ -181,10 +186,10 @@ window.CosmicLabs = (function () {
   const DESTINATIONS = [
     { id: "moon", name: "The Moon", icon: "🌙", distKm: 384400, tex: "moon", radiusPx: 14 },
     { id: "mars", name: "Mars (Avg)", icon: "🔴", distKm: 225000000, tex: "mars", radiusPx: 18 },
-    { id: "jupiter", name: "Jupiter (Avg)", icon: "🟠", distKm: 778500000, tex: "jupiter", radiusPx: 34 },
+    { id: "jupiter", name: "Jupiter (Avg)", icon: "🟠", distKm: 778500000, tex: "jupiter", radiusPx: 32 },
     { id: "pluto", name: "Pluto (Avg)", icon: "❄️", distKm: 5900000000, tex: "pluto", radiusPx: 12 },
-    { id: "proxima", name: "Proxima Centauri", icon: "🌟", distKm: 40208000000000, tex: "sun", radiusPx: 26 },
-    { id: "andromeda", name: "Andromeda Galaxy", icon: "🌌", distKm: 2.365e19, tex: "saturn", radiusPx: 30 }
+    { id: "proxima", name: "Proxima Centauri", icon: "🌟", distKm: 40208000000000, tex: "sun", radiusPx: 24 },
+    { id: "andromeda", name: "Andromeda Galaxy", icon: "🌌", distKm: 2.365e19, tex: "galaxy", radiusPx: 30 }
   ];
 
   const VEHICLES = [
@@ -229,7 +234,7 @@ window.CosmicLabs = (function () {
   }
 
   function toBinaryByte(str) {
-    const clean = (str || "HI").toUpperCase().slice(0, 3);
+    const clean = (str || "HI").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) || "HI";
     return clean
       .split("")
       .map((ch) => ch.charCodeAt(0).toString(2).padStart(8, "0"))
@@ -240,11 +245,11 @@ window.CosmicLabs = (function () {
      TAB 7 DATA: Spacesuit Engineering & Hazard Stress Test
      ------------------------------------------------------- */
   const SUIT_PARTS = [
-    { id: "cool", icon: "❄️", name: "LCVG Cooling Suit", desc: "Circulates chilled water tubes to prevent overheating." },
-    { id: "pressure", icon: "🎈", name: "Pressurized Bladder", desc: "Holds breathable oxygen pressure around the body." },
-    { id: "armor", icon: "🛡️", name: "Kevlar & Ripstop Shell", desc: "Protects against sharp micrometeoroid specks & tears." },
-    { id: "visor", icon: "🕶️", name: "24k Gold Sun Visor", desc: "Reflects blinding solar glare & ultraviolet rays." },
-    { id: "o2", icon: "🫁", name: "PLSS Life Backpack", desc: "Supplies oxygen, CO₂ scrubbers & thermal control." }
+    { id: "cool", icon: "❄️", name: "Thermal Cooling Suit", desc: "Chilled water tubes + multi-layer insulation for +120 °C sun & -150 °C shade." },
+    { id: "pressure", icon: "🎈", name: "Pressurized Bladder", desc: "Holds breathable oxygen pressure around the astronaut's body." },
+    { id: "armor", icon: "🛡️", name: "Kevlar & Ripstop Shell", desc: "Blocks tiny high-speed micrometeoroid specks & sharp lunar rocks." },
+    { id: "visor", icon: "🕶️", name: "24k Gold Sun Visor", desc: "Reflects blinding solar glare & ultraviolet radiation in direct sunlight." },
+    { id: "o2", icon: "🫁", name: "PLSS Life Backpack", desc: "Supplies fresh oxygen, removes CO₂ & powers suit heaters/coolers." }
   ];
 
   /* -------------------------------------------------------
@@ -253,6 +258,9 @@ window.CosmicLabs = (function () {
   function renderShell() {
     stopLabAnim();
     closeAudioProbe();
+    if (appApi && typeof appApi.stopSpeech === "function") {
+      appApi.stopSpeech();
+    }
     if (!containerEl) return;
 
     const tabs = [
@@ -405,7 +413,7 @@ window.CosmicLabs = (function () {
   }
 
   /* =======================================================
-     TAB 2: BUILD-A-ROCKET WORKSHOP (Upgraded with CosmicGfx)
+     TAB 2: BUILD-A-ROCKET WORKSHOP
      ======================================================= */
   function renderRocketLab(root) {
     const nose = ROCKET_PARTS.nose.find((n) => n.id === rocketConfig.nose);
@@ -825,44 +833,9 @@ window.CosmicLabs = (function () {
       <canvas id="scale-lab-canvas" width="580" height="150" style="width:100%;height:auto;border-radius:14px;margin-top:10px;border:1.5px solid #475569;"></canvas>
     `;
 
-    function drawScaleCanvas(dest) {
-      const c = root.querySelector("#scale-lab-canvas");
-      if (!c) return;
-      const ctx = c.getContext("2d");
-      const w = c.width;
-      const h = c.height;
-      ctx.fillStyle = "#04081a";
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = "rgba(148, 185, 255, 0.25)";
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(110, 76);
-      ctx.lineTo(470, 76);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      if (G) {
-        G.drawEarthNASA(ctx, 82, 76, 22, performance.now() * 0.001, { nightShadow: true, cityLights: false });
-        if (dest.tex === "sun") {
-          G.drawSunSDO(ctx, 496, 76, dest.radiusPx, performance.now() * 0.001, { coronaScale: 1.7, streamers: false });
-        } else {
-          G.drawPlanetNASA(ctx, dest.tex, 496, 76, dest.radiusPx, performance.now() * 0.001);
-        }
-      } else {
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.arc(82, 76, 20, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 11px Fredoka, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Earth", 82, 114);
-      ctx.fillStyle = "#fde047";
-      ctx.fillText(dest.name, 496, 128);
-    }
+    const canvas = root.querySelector("#scale-lab-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = G ? G.makeSpectralStars(45, canvas.width, canvas.height, 904) : [];
 
     function updateTravel() {
       const dest = DESTINATIONS.find((d) => d.id === labSaved.travelDest) || DESTINATIONS[0];
@@ -894,8 +867,71 @@ window.CosmicLabs = (function () {
           appApi.speak(`Travelling from Earth to ${dest.name} by ${veh.name.replace(/^[^\s]+\s/, "")} would take about ${niceTime}!`);
         }
       });
+    }
 
-      drawScaleCanvas(dest);
+    function frame(ts) {
+      if (!document.body.contains(canvas) || document.getElementById("lab-modal")?.classList.contains("hidden")) {
+        stopLabAnim();
+        return;
+      }
+      const t = ts * 0.001;
+      const dest = DESTINATIONS.find((d) => d.id === labSaved.travelDest) || DESTINATIONS[0];
+      const veh = VEHICLES.find((v) => v.id === labSaved.travelVeh) || VEHICLES[3];
+
+      if (G) {
+        G.drawDeepSpace(ctx, canvas.width, canvas.height, t, stars, { top: "#020512", mid: "#061028", bottom: "#0b1a3d", milkyWay: false });
+      } else {
+        ctx.fillStyle = "#04081a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.strokeStyle = "rgba(148, 185, 255, 0.28)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(116, 74);
+      ctx.lineTo(464, 74);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const speedVisual = veh.id === "light" ? 2.4 : veh.id === "rocket" ? 1.2 : veh.id === "plane" ? 0.65 : 0.35;
+      const prog = (t * speedVisual) % 1;
+      const vx = 122 + prog * 336;
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(veh.name.split(" ")[0], vx, 68);
+
+      if (G) {
+        G.drawEarthNASA(ctx, 82, 74, 22, t, { rot: t * 0.3, nightShadow: true, cityLights: false });
+        if (dest.tex === "sun") {
+          G.drawSunSDO(ctx, 496, 74, dest.radiusPx, t, { coronaScale: 1.7, streamers: false });
+        } else if (dest.tex === "galaxy") {
+          const gg = ctx.createRadialGradient(496, 74, 2, 496, 74, 34);
+          gg.addColorStop(0, "#ffffff");
+          gg.addColorStop(0.4, "#93c5fd");
+          gg.addColorStop(0.75, "rgba(168, 85, 247, 0.35)");
+          gg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.ellipse(496, 74, 34, 14, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          G.drawPlanetNASA(ctx, dest.tex, 496, 74, dest.radiusPx, t);
+        }
+      } else {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(82, 74, 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Earth", 82, 114);
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(dest.name, 496, 126);
+
+      labAnimId = requestAnimationFrame(frame);
     }
 
     root.querySelectorAll("#scale-dest-grid .world-chip").forEach((btn) => {
@@ -918,6 +954,7 @@ window.CosmicLabs = (function () {
     });
 
     updateTravel();
+    labAnimId = requestAnimationFrame(frame);
   }
 
   /* =======================================================
@@ -936,7 +973,7 @@ window.CosmicLabs = (function () {
           <input id="orb-spd" type="range" min="25" max="105" step="1" value="${labSaved.orbitSpeed}" />
         </div>
         <div class="lab-slider-box">
-          <label for="orb-ang">📐 Launch Angle: <strong id="orb-ang-val">${labSaved.orbitAngle}°</strong></label>
+          <label for="orb-ang">📐 Launch Tilt: <strong id="orb-ang-val">${labSaved.orbitAngle}°</strong></label>
           <input id="orb-ang" type="range" min="-35" max="35" step="1" value="${labSaved.orbitAngle}" />
         </div>
       </div>
@@ -944,7 +981,7 @@ window.CosmicLabs = (function () {
       <div class="rocket-action-row" style="margin-bottom:10px;">
         <button type="button" id="btn-fire-probe" class="btn-read">🛰️ Launch Probe!</button>
         <button type="button" id="btn-sweet-orbit" class="scene-btn">✨ Ideal Orbit Preset</button>
-        <span id="orb-status" class="rocket-status-msg" style="margin:0;">Aim for the green target ring or slingshot past!</span>
+        <span id="orb-status" class="rocket-status-msg" style="margin:0;">Aim for the green target ring or slingshot outward!</span>
       </div>
 
       <canvas id="orbit-lab-canvas" width="580" height="300" style="width:100%;height:auto;border-radius:16px;border:2px solid #334155;"></canvas>
@@ -953,32 +990,33 @@ window.CosmicLabs = (function () {
     const canvas = root.querySelector("#orbit-lab-canvas");
     const ctx = canvas.getContext("2d");
     const statusEl = root.querySelector("#orb-status");
-    const stars = G
-      ? G.makeSpectralStars(75, canvas.width, canvas.height, 905)
-      : [];
+    const stars = G ? G.makeSpectralStars(75, canvas.width, canvas.height, 905) : [];
 
-    const cx = 220;
+    const cx = 240;
     const cy = 152;
-    const bodyR = labSaved.orbitBody === "jupiter" ? 44 : 36;
-    const mu = labSaved.orbitBody === "jupiter" ? 56000 : 34000;
+    const bodyR = labSaved.orbitBody === "jupiter" ? 42 : 34;
+    const startR = bodyR + 46;
+    const mu = labSaved.orbitBody === "jupiter" ? 1850000 : 1200000;
 
     let probe = null;
     let trail = [];
 
     function launchProbe() {
-      const rad = (labSaved.orbitAngle * Math.PI) / 180;
-      const spd = labSaved.orbitSpeed * 2.6;
-      const startX = cx + bodyR + 24;
+      const tiltRad = (labSaved.orbitAngle * Math.PI) / 180;
+      const spd = labSaved.orbitSpeed * 2.25;
+      const startX = cx + startR;
       const startY = cy;
       probe = {
         x: startX,
         y: startY,
-        vx: Math.sin(rad) * spd * 0.45,
-        vy: -Math.cos(rad) * spd,
+        vx: Math.sin(tiltRad) * spd,
+        vy: -Math.cos(tiltRad) * spd,
         outcome: "flying",
-        maxR: Math.hypot(startX - cx, startY - cy)
+        sweptAngle: 0,
+        lastAng: 0
       };
       trail = [{ x: startX, y: startY }];
+      statusEl.textContent = "🛰️ Probe in flight — watch gravity bend its path!";
       if (appApi) appApi.sfx("swoosh");
     }
 
@@ -1006,7 +1044,7 @@ window.CosmicLabs = (function () {
     root.querySelector("#btn-fire-probe").addEventListener("click", launchProbe);
 
     root.querySelector("#btn-sweet-orbit").addEventListener("click", () => {
-      labSaved.orbitSpeed = labSaved.orbitBody === "jupiter" ? 68 : 55;
+      labSaved.orbitSpeed = labSaved.orbitBody === "jupiter" ? 64 : 54;
       labSaved.orbitAngle = 0;
       saveLabState();
       root.querySelector("#orb-spd").value = String(labSaved.orbitSpeed);
@@ -1024,35 +1062,46 @@ window.CosmicLabs = (function () {
         stopLabAnim();
         return;
       }
-      const dt = Math.min(0.04, (ts - lastTs) / 1000 || 0.016);
+      const dt = Math.min(0.035, (ts - lastTs) / 1000 || 0.016);
       lastTs = ts;
       const t = ts * 0.001;
 
       if (probe && probe.outcome === "flying") {
-        const dx = cx - probe.x;
-        const dy = cy - probe.y;
-        const dist = Math.max(bodyR + 4, Math.hypot(dx, dy));
-        const acc = mu / (dist * dist);
-        probe.vx += (dx / dist) * acc * dt;
-        probe.vy += (dy / dist) * acc * dt;
-        probe.x += probe.vx * dt;
-        probe.y += probe.vy * dt;
-        probe.maxR = Math.max(probe.maxR, dist);
+        const subDt = dt / 2;
+        for (let s = 0; s < 2; s++) {
+          const dx = cx - probe.x;
+          const dy = cy - probe.y;
+          const dist = Math.max(bodyR + 2, Math.hypot(dx, dy));
+          const acc = mu / (dist * dist);
+          probe.vx += (dx / dist) * acc * subDt;
+          probe.vy += (dy / dist) * acc * subDt;
+          probe.x += probe.vx * subDt;
+          probe.y += probe.vy * subDt;
+        }
+
+        const curAng = Math.atan2(probe.y - cy, probe.x - cx);
+        let dAng = curAng - probe.lastAng;
+        if (dAng > Math.PI) dAng -= Math.PI * 2;
+        if (dAng < -Math.PI) dAng += Math.PI * 2;
+        probe.sweptAngle += Math.abs(dAng);
+        probe.lastAng = curAng;
+
         trail.push({ x: probe.x, y: probe.y });
         if (trail.length > 260) trail.shift();
 
-        if (dist <= bodyR + 4) {
+        const distNow = Math.hypot(probe.x - cx, probe.y - cy);
+        if (distNow <= bodyR + 3) {
           probe.outcome = "crash";
-          statusEl.textContent = "💥 Gravity pulled it back! Increase Launch Speed to orbit!";
+          statusEl.textContent = "💥 Gravity pulled it back! Increase Launch Speed to stay in orbit!";
           if (appApi) appApi.sfx("boing");
-        } else if (probe.x > canvas.width + 25 || probe.x < -25 || probe.y > canvas.height + 25 || probe.y < -25) {
+        } else if (probe.x > canvas.width + 20 || probe.x < -20 || probe.y > canvas.height + 20 || probe.y < -20) {
           probe.outcome = "slingshot";
-          statusEl.textContent = "⚡ GRAVITY SLINGSHOT! Speed boosted into deep space!";
+          statusEl.textContent = "⚡ GRAVITY SLINGSHOT! Probe escaped into deep space!";
           if (appApi) appApi.sfx("fanfare");
           rewardOnce("orbit_slingshot", 3, "Achieved Orbit or Gravity Slingshot!");
-        } else if (trail.length > 150 && dist > bodyR + 22 && dist < bodyR + 96) {
+        } else if (probe.sweptAngle >= Math.PI * 1.95) {
           probe.outcome = "orbited";
-          statusEl.textContent = "🛰️ STABLE ORBIT ACHIEVED! Probe circling cleanly!";
+          statusEl.textContent = "🛰️ FULL ORBIT COMPLETED! Probe circling smoothly!";
           if (appApi) appApi.sfx("sparkle");
           rewardOnce("orbit_slingshot", 3, "Achieved Orbit or Gravity Slingshot!");
         }
@@ -1065,11 +1114,11 @@ window.CosmicLabs = (function () {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // Target Orbit Band
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.38)";
       ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(cx, cy, bodyR + 52, 0, Math.PI * 2);
+      ctx.arc(cx, cy, startR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -1093,7 +1142,7 @@ window.CosmicLabs = (function () {
         ctx.fill();
       }
 
-      if (probe) {
+      if (probe && probe.outcome !== "crash") {
         ctx.fillStyle = "#fde047";
         ctx.beginPath();
         ctx.arc(probe.x, probe.y, 5, 0, Math.PI * 2);
@@ -1114,16 +1163,16 @@ window.CosmicLabs = (function () {
       <div class="world-result-card" style="margin-bottom:12px;">
         <h4>🔊 Experiment A: Air Pressure &amp; Sound in Space</h4>
         <p style="font-size:0.84rem;color:#cbd5ff;margin-bottom:8px;">
-          Space has almost no air—so sound waves fade out in a vacuum!
+          Space has almost no air—so sound waves fade out completely in a vacuum!
         </p>
         <div class="lab-slider-box" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(147,197,253,0.3);margin-bottom:10px;">
-          <label for="air-slider">💨 Air Density: <strong id="air-val">${labSaved.airPct}%</strong> ${labSaved.airPct < 15 ? "(Near Vacuum!)" : ""}</label>
+          <label for="air-slider">💨 Air Density: <strong id="air-val">${labSaved.airPct}%</strong> <span id="air-tag">${labSaved.airPct < 15 ? "(Near Vacuum!)" : ""}</span></label>
           <input id="air-slider" type="range" min="0" max="100" step="5" value="${labSaved.airPct}" />
         </div>
         <div class="rocket-action-row">
           <button type="button" id="btn-ping-sound" class="btn-read">🔔 Test Sound Wave</button>
-          <button type="button" id="btn-doppler-hi" class="scene-btn ${labSaved.dopplerDir === "approach" ? "active" : ""}">🚀 Rocket Approaching (Higher Pitch)</button>
-          <button type="button" id="btn-doppler-lo" class="scene-btn ${labSaved.dopplerDir === "recede" ? "active" : ""}">🚀 Rocket Moving Away (Lower Pitch)</button>
+          <button type="button" id="btn-doppler-hi" class="scene-btn ${labSaved.dopplerDir === "approach" ? "active" : ""}">🚀 Approaching (Higher Pitch)</button>
+          <button type="button" id="btn-doppler-lo" class="scene-btn ${labSaved.dopplerDir === "recede" ? "active" : ""}">🚀 Moving Away (Lower Pitch)</button>
         </div>
       </div>
 
@@ -1136,7 +1185,7 @@ window.CosmicLabs = (function () {
         <p style="font-size:0.84rem;color:#fde047;"><strong>Morse:</strong> <span id="morse-out">${esc(toMorse(labSaved.signalMsg))}</span></p>
         <p style="font-size:0.82rem;color:#bae6fd;margin-top:4px;word-break:break-all;"><strong>Binary (first 3 letters):</strong> <span id="bin-out">${esc(toBinaryByte(labSaved.signalMsg))}</span></p>
         <p style="font-size:0.78rem;color:#cbd5ff;margin-top:6px;">
-          ⚡ Light-speed delay: ~1.3s to the Moon • ~4–22 minutes to Mars!
+          ⚡ Radio waves travel at light speed: ~1.3s to the Moon • ~4–22 minutes to Mars!
         </p>
       </div>
     `;
@@ -1155,18 +1204,20 @@ window.CosmicLabs = (function () {
       osc.connect(g).connect(activeAudioCtx.destination);
       osc.start();
       osc.stop(activeAudioCtx.currentTime + durationSec);
+      audioCloseTimer = setTimeout(closeAudioProbe, Math.round(durationSec * 1000) + 120);
     }
 
     root.querySelector("#air-slider").addEventListener("input", (e) => {
       labSaved.airPct = Number(e.target.value);
       saveLabState();
       root.querySelector("#air-val").textContent = `${labSaved.airPct}%`;
+      root.querySelector("#air-tag").textContent = labSaved.airPct < 15 ? "(Near Vacuum!)" : "";
     });
 
     root.querySelector("#btn-ping-sound").addEventListener("click", () => {
       const vol = (labSaved.airPct / 100) * 0.2;
       if (vol <= 0.01) {
-        if (appApi) appApi.showToast("🔇 Almost zero air—sound cannot travel in a vacuum!");
+        if (appApi) appApi.showToast("🔇 Almost zero air—sound waves cannot travel in a vacuum!");
         return;
       }
       playTone(520, vol, 0.35);
@@ -1176,14 +1227,14 @@ window.CosmicLabs = (function () {
     root.querySelector("#btn-doppler-hi").addEventListener("click", () => {
       labSaved.dopplerDir = "approach";
       saveLabState();
-      playTone(680, Math.max(0.06, (labSaved.airPct / 100) * 0.18), 0.35);
+      playTone(680, Math.max(0.07, (labSaved.airPct / 100) * 0.18), 0.35);
       renderSignalLab(root);
     });
 
     root.querySelector("#btn-doppler-lo").addEventListener("click", () => {
       labSaved.dopplerDir = "recede";
       saveLabState();
-      playTone(340, Math.max(0.06, (labSaved.airPct / 100) * 0.18), 0.35);
+      playTone(340, Math.max(0.07, (labSaved.airPct / 100) * 0.18), 0.35);
       renderSignalLab(root);
     });
 
@@ -1191,12 +1242,16 @@ window.CosmicLabs = (function () {
     sigInput.addEventListener("input", () => {
       labSaved.signalMsg = sigInput.value;
       saveLabState();
-      root.querySelector("#morse-out").textContent = toMorse(labSaved.signalMsg);
+      root.querySelector("#morse-out").textContent = toMorse(labSaved.signalMsg) || "(type letters A–Z or 0–9)";
       root.querySelector("#bin-out").textContent = toBinaryByte(labSaved.signalMsg);
     });
 
     root.querySelector("#btn-send-morse").addEventListener("click", () => {
       const m = toMorse(labSaved.signalMsg);
+      if (!m) {
+        if (appApi) appApi.showToast("Type letters A–Z or digits 0–9 first!");
+        return;
+      }
       root.querySelector("#morse-out").textContent = m;
       rewardOnce("signal_lab", 2, "Tested Space Sound & Deep-Space Signals!");
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1206,7 +1261,7 @@ window.CosmicLabs = (function () {
       let t = activeAudioCtx.currentTime + 0.05;
       for (const ch of m) {
         if (ch === "." || ch === "-") {
-          const dur = ch === "." ? 0.09 : 0.24;
+          const dur = ch === "." ? 0.08 : 0.22;
           const osc = activeAudioCtx.createOscillator();
           const g = activeAudioCtx.createGain();
           osc.type = "sine";
@@ -1216,41 +1271,264 @@ window.CosmicLabs = (function () {
           osc.connect(g).connect(activeAudioCtx.destination);
           osc.start(t);
           osc.stop(t + dur);
-          t += dur + 0.08;
+          t += dur + 0.07;
         } else {
-          t += 0.14;
+          t += 0.12;
         }
       }
+      const totalMs = Math.round((t - activeAudioCtx.currentTime) * 1000) + 150;
+      audioCloseTimer = setTimeout(closeAudioProbe, totalMs);
     });
   }
 
   /* =======================================================
-     TAB 7: SPACESUIT LAYER BUILDER & HAZARD STRESS TEST
+     TAB 7: SPACESUIT VISUAL BUILDER & HAZARD STRESS TEST
      ======================================================= */
   function renderSuitLab(root) {
+    const equippedCount = SUIT_PARTS.filter((sp) => labSaved.suitLayers[sp.id]).length;
+    let activeHazard = "none"; // none | sun | cold | rock
+
     root.innerHTML = `
-      <p class="modal-sub" style="margin-bottom:10px;">
-        Toggle spacesuit layers below, then test against space hazards to spot missing protection!
-      </p>
-      <div class="part-row" style="margin-bottom:12px;">
-        ${SUIT_PARTS.map(
-          (sp) =>
-            `<button type="button" class="part-btn ${labSaved.suitLayers[sp.id] ? "active" : ""}" data-suit="${sp.id}">${labSaved.suitLayers[sp.id] ? "✅" : "+"} ${sp.icon} ${esc(sp.name)}</button>`
-        ).join("")}
-      </div>
+      <div class="rocket-lab-layout">
+        <div class="rocket-controls-col">
+          <p class="modal-sub" style="margin:0 0 6px;text-align:left;">
+            Toggle spacesuit layers below (${equippedCount}/5 equipped), then test against real space hazards!
+          </p>
 
-      <div class="rocket-action-row" style="margin-bottom:12px;">
-        <button type="button" id="btn-test-sun" class="scene-btn">☀️ Test +120°C Sun</button>
-        <button type="button" id="btn-test-cold" class="scene-btn">❄️ Test -150°C Shadow</button>
-        <button type="button" id="btn-test-rock" class="scene-btn">☄️ Test Micrometeoroids</button>
-        <button type="button" id="btn-full-suit" class="btn-read">🛡️ Equip Full Suit</button>
-      </div>
+          <div class="part-row">
+            ${SUIT_PARTS.map(
+              (sp) =>
+                `<button type="button" class="part-btn ${labSaved.suitLayers[sp.id] ? "active" : ""}" data-suit="${sp.id}">${labSaved.suitLayers[sp.id] ? "✅" : "+"} ${sp.icon} ${esc(sp.name)}</button>`
+            ).join("")}
+          </div>
 
-      <div id="suit-report-box" class="world-result-card">
-        <h4>👩‍🚀 Suit Readiness Check</h4>
-        <p id="suit-report-text" class="world-note">Pick a hazard button above to test your spacesuit!</p>
+          <div class="rocket-action-row" style="margin-top:4px;">
+            <button type="button" id="btn-test-sun" class="scene-btn">☀️ +120°C Sun</button>
+            <button type="button" id="btn-test-cold" class="scene-btn">❄️ -150°C Shade</button>
+            <button type="button" id="btn-test-rock" class="scene-btn">☄️ Meteoroids</button>
+            <button type="button" id="btn-full-suit" class="btn-read">🛡️ Equip All 5</button>
+          </div>
+
+          <div id="suit-report-box" class="world-result-card" style="padding:12px;">
+            <h4 style="font-size:1.05rem;">👩‍🚀 Spacesuit Readiness (${equippedCount}/5 Layers)</h4>
+            <p id="suit-report-text" class="world-note">Watch the astronaut on the right as you add layers, then run a hazard test!</p>
+          </div>
+        </div>
+
+        <div class="rocket-canvas-col">
+          <canvas id="suit-lab-canvas" width="300" height="360" style="width:100%;max-width:300px;height:auto;border-radius:16px;border:2px solid #334155;"></canvas>
+        </div>
       </div>
     `;
+
+    const canvas = root.querySelector("#suit-lab-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = G ? G.makeSpectralStars(55, canvas.width, canvas.height, 907) : [];
+
+    function drawSpacesuitVisual(t) {
+      const sl = labSaved.suitLayers;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      if (G) {
+        G.drawDeepSpace(ctx, w, h, t, stars, {
+          top: activeHazard === "sun" ? "#1c1004" : "#020512",
+          mid: activeHazard === "sun" ? "#2e1a08" : "#07112b",
+          bottom: "#0d1b3d",
+          milkyWay: false
+        });
+      } else {
+        ctx.fillStyle = "#04081a";
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const cx = 150;
+      const cy = 192;
+
+      // 1. PLSS Life-Support Backpack (behind torso)
+      if (sl.o2) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 44, cy - 58, 88, 96, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top antenna & O2 gauge LEDs
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + 32, cy - 58);
+        ctx.lineTo(cx + 32, cy - 86);
+        ctx.stroke();
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath();
+        ctx.arc(cx + 32, cy - 88, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Base Astronaut Flight Layer (Blue Base Undersuit)
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.roundRect(cx - 28, cy - 42, 56, 86, 16);
+      ctx.fill();
+      // Arms & Legs
+      ctx.strokeStyle = sl.armor ? "#f8fafc" : sl.pressure ? "#93c5fd" : "#1e3a8a";
+      ctx.lineWidth = sl.armor ? 16 : sl.pressure ? 13 : 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, cy - 28);
+      ctx.lineTo(cx - 52, cy + 16);
+      ctx.moveTo(cx + 26, cy - 28);
+      ctx.lineTo(cx + 52, cy + 16);
+      ctx.moveTo(cx - 14, cy + 40);
+      ctx.lineTo(cx - 18, cy + 98);
+      ctx.moveTo(cx + 14, cy + 40);
+      ctx.lineTo(cx + 18, cy + 98);
+      ctx.stroke();
+
+      // 2. Pressurized Bladder Layer (Inflated Soft Blue-White Shell)
+      if (sl.pressure) {
+        ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 33, cy - 46, 66, 92, 20);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 3. LCVG Thermal Cooling Water Tubes (Glowing Cyan Capillary Grid)
+      if (sl.cool) {
+        ctx.strokeStyle = "#06b6d4";
+        ctx.lineWidth = 2.2;
+        for (let ty = cy - 32; ty <= cy + 32; ty += 13) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 24, ty);
+          ctx.quadraticCurveTo(cx, ty + Math.sin(t * 4 + ty) * 3, cx + 24, ty);
+          ctx.stroke();
+        }
+      }
+
+      // 4. Outer Kevlar & Ripstop Micrometeoroid Armour Shell
+      if (sl.armor) {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(cx - 35, cy - 48, 70, 96, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Display & Control Module (DCM) + Indian Tricolour Patch
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(cx - 16, cy - 26, 32, 22);
+        ctx.fillStyle = "#34d399";
+        ctx.fillRect(cx - 11, cy - 20, 8, 5);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(cx + 3, cy - 20, 8, 5);
+
+        ctx.fillStyle = "#ff9933";
+        ctx.fillRect(cx + 12, cy - 39, 14, 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(cx + 12, cy - 36, 14, 3);
+        ctx.fillStyle = "#138808";
+        ctx.fillRect(cx + 12, cy - 33, 14, 3);
+      }
+
+      // Helmet & Head
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 76, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Astronaut Face inside Clear Bubble
+      ctx.fillStyle = "#f3be91";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 75, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(cx - 6, cy - 77, 2.4, 0, Math.PI * 2);
+      ctx.arc(cx + 6, cy - 77, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#7c2d12";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 71, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // 5. 24k Gold Solar Protective Visor (Covers clear bubble when equipped!)
+      if (sl.visor) {
+        const vg = ctx.createLinearGradient(cx - 20, cy - 92, cx + 20, cy - 58);
+        vg.addColorStop(0, "#fff8c4");
+        vg.addColorStop(0.45, "#f59e0b");
+        vg.addColorStop(1, "#78350f");
+        ctx.fillStyle = vg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 75, 21, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.beginPath();
+        ctx.ellipse(cx - 7, cy - 81, 5, 2.5, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Active Hazard Visual Effects
+      if (activeHazard === "sun") {
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+        ctx.lineWidth = 3;
+        for (let r = 0; r < 5; r++) {
+          const sy = 50 + r * 60;
+          ctx.beginPath();
+          ctx.moveTo(12, sy);
+          ctx.lineTo(84, sy + 18);
+          ctx.stroke();
+        }
+      } else if (activeHazard === "cold") {
+        ctx.fillStyle = "rgba(186, 230, 253, 0.8)";
+        for (let i = 0; i < 18; i++) {
+          const fx = (i * 47 + t * 18) % w;
+          const fy = (i * 37 + t * 55) % h;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (activeHazard === "rock") {
+        ctx.strokeStyle = "#fb923c";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) {
+          const prog = (t * 1.5 + i * 0.25) % 1;
+          const rx = w - prog * 260;
+          const ry = 40 + i * 48 + prog * 60;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + 18, ry - 6);
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "rgba(4, 10, 26, 0.85)";
+      ctx.fillRect(12, h - 36, w - 24, 24);
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 11.5px Fredoka, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`EMU SUIT • ${equippedCount}/5 LAYERS EQUIPPED`, w / 2, h - 20);
+    }
+
+    function frame(ts) {
+      if (!document.body.contains(canvas) || document.getElementById("lab-modal")?.classList.contains("hidden")) {
+        stopLabAnim();
+        return;
+      }
+      drawSpacesuitVisual(ts * 0.001);
+      labAnimId = requestAnimationFrame(frame);
+    }
+    labAnimId = requestAnimationFrame(frame);
 
     root.querySelectorAll("[data-suit]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1272,16 +1550,17 @@ window.CosmicLabs = (function () {
     const repEl = root.querySelector("#suit-report-text");
 
     function runHazardCheck(hazard) {
+      activeHazard = hazard;
       const sl = labSaved.suitLayers;
       const issues = [];
       if (!sl.pressure || !sl.o2) {
         issues.push("Missing Pressurized Bladder or PLSS Oxygen Backpack for breathable air!");
       }
       if (hazard === "sun" && (!sl.cool || !sl.visor)) {
-        issues.push("Shortfall in +120 °C Sunlight: Add LCVG Cooling Suit & 24k Gold Sun Visor!");
+        issues.push("Shortfall in +120 °C Sunlight: Add Thermal Cooling Suit & 24k Gold Sun Visor!");
       }
-      if (hazard === "cold" && (!sl.cool || !sl.armor)) {
-        issues.push("Shortfall in -150 °C Shadow: Add Thermal Control (LCVG) & Outer Shell!");
+      if (hazard === "cold" && !sl.cool) {
+        issues.push("Shortfall in -150 °C Lunar Shadow: Add Thermal Cooling/Insulation Suit!");
       }
       if (hazard === "rock" && !sl.armor) {
         issues.push("Shortfall in Micrometeoroid Spray: Add Kevlar & Ripstop Shell!");

@@ -1,9 +1,8 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Library & Master Controller
-   (Books 1–4 Complete Edition)
+   (Books 1–4 + Cross-Book Trophy & Sticker Passport)
    ========================================================= */
 (function () {
-  // Polyfill ctx.roundRect for older iPads / Android WebViews
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
       const raw = Array.isArray(radii) ? radii[0] : radii || 0;
@@ -23,9 +22,6 @@
   const AUDIO = window.CosmicAudio;
   const MASCOT = window.CosmicMascot;
 
-  /* -------------------------------------------------------
-     Astronaut Rank Ladder (Across All 4 Books + Labs)
-     ------------------------------------------------------- */
   const RANKS = [
     { min: 0, icon: "🌱", title: "Space Cadet" },
     { min: 11, icon: "🚀", title: "Star Pilot" },
@@ -35,9 +31,6 @@
     { min: 75, icon: "🏙️", title: "Cosmic Architect" }
   ];
 
-  /* -------------------------------------------------------
-     Unified Book Registry (Book 1 + Book 2 + Book 3 + Book 4+)
-     ------------------------------------------------------- */
   function buildBookRegistry() {
     const registry = {};
 
@@ -94,9 +87,6 @@
   const BOOKS = buildBookRegistry();
   const BOOK_IDS = Object.keys(BOOKS).sort();
 
-  /* -------------------------------------------------------
-     Persistent Multi-Book State + Automatic v2 -> v3 Migration
-     ------------------------------------------------------- */
   function defaultBookProgress() {
     return {
       currentChapter: 0,
@@ -172,8 +162,8 @@
   let lastTimestamp = 0;
   let toastTimer = null;
   let currentGlossaryRegex = null;
+  let libraryViewMode = "shelf"; // shelf | passport
 
-  // Quiz Session State
   let quizQuestions = [];
   let quizIndex = 0;
   let quizScore = 0;
@@ -187,7 +177,6 @@
     }
   }
 
-  // Cached DOM Elements
   const dom = {
     starfield: document.getElementById("starfield-canvas"),
     bookHardcover: document.getElementById("book-hardcover"),
@@ -225,7 +214,6 @@
     btnNext: document.getElementById("btn-next"),
     starTrail: document.getElementById("star-trail"),
 
-    // Top Bar Controls
     btnLibrary: document.getElementById("btn-library"),
     btnToc: document.getElementById("btn-toc"),
     btnLab: document.getElementById("btn-lab"),
@@ -247,7 +235,6 @@
     btnSfx: document.getElementById("btn-sfx"),
     btnAutoRead: document.getElementById("btn-autoread"),
 
-    // Modals & Toast
     libraryModal: document.getElementById("library-modal"),
     rankBanner: document.getElementById("rank-banner"),
     libraryGrid: document.getElementById("library-grid"),
@@ -325,12 +312,15 @@
     }, 3600);
   }
 
+  function stopReading() {
+    AUDIO.stopSpeech();
+    setReadingUI(false, -1);
+  }
+
   function closeModalElement(el) {
     if (!el || el.classList.contains("hidden")) return;
     el.classList.add("hidden");
-    if (el === dom.glossaryModal || el === dom.labModal) {
-      stopReading();
-    }
+    stopReading();
   }
 
   /* -------------------------------------------------------
@@ -372,7 +362,7 @@
   }
 
   /* -------------------------------------------------------
-     Per-Book Tap-a-Word Glossary Formatter (Supports Irregular Plurals)
+     Per-Book Tap-a-Word Glossary Formatter
      ------------------------------------------------------- */
   const PLURAL_ALIASES = {
     galaxies: "galaxy",
@@ -432,7 +422,10 @@
     dom.glossaryDef.textContent = item.def;
     dom.glossaryModal.classList.remove("hidden");
     AUDIO.playSfx("sparkle");
-    AUDIO.speakText(`${item.term}. ${item.def}`);
+    AUDIO.speakText(`${item.term}. ${item.def}`, {
+      onStart: () => MASCOT.setTalking(true),
+      onEnd: () => MASCOT.setTalking(false)
+    });
   }
 
   /* -------------------------------------------------------
@@ -465,11 +458,6 @@
       onSentenceStart: (idx) => setReadingUI(true, idx),
       onComplete: () => setReadingUI(false, -1)
     });
-  }
-
-  function stopReading() {
-    AUDIO.stopSpeech();
-    setReadingUI(false, -1);
   }
 
   /* -------------------------------------------------------
@@ -538,8 +526,71 @@
   }
 
   /* -------------------------------------------------------
-     Cosmic Library Bookshelf Hub Modal
+     Cosmic Library Bookshelf & Cross-Book Trophy Passport
      ------------------------------------------------------- */
+  function renderPassportGrid(container) {
+    container.className = "passport-wrap";
+    let totalSecretsFound = 0;
+    let totalSecretsAll = 0;
+    let earnedBadges = 0;
+
+    const badgeRows = BOOK_IDS.map((id) => {
+      const book = BOOKS[id];
+      const bp = getBookProgress(id);
+      totalSecretsFound += bp.secretsFound.length;
+      totalSecretsAll += book.secrets.length;
+      const unlockedBadge = bp.bestScore >= 4;
+      if (unlockedBadge) earnedBadges++;
+
+      return `
+        <div class="passport-badge-card ${unlockedBadge ? "unlocked" : ""}">
+          <span class="passport-badge-icon">${unlockedBadge ? book.badgeIcon : "🔒"}</span>
+          <div>
+            <div class="passport-badge-title">${escapeHtml(book.shortTitle || book.title)}</div>
+            <div class="passport-badge-sub">${
+              unlockedBadge
+                ? `🏅 Earned! Best Quiz: ${bp.bestScore}/6`
+                : `Score 4+/6 in Final Quiz to unlock (Best: ${bp.bestScore}/6)`
+            }</div>
+          </div>
+          <button type="button" class="scene-btn" data-jump-book="${id}">${unlockedBadge ? "📖 Revisit" : "🚀 Play"}</button>
+        </div>
+      `;
+    }).join("");
+
+    const allSecretTiles = BOOK_IDS.flatMap((id) => {
+      const book = BOOKS[id];
+      const bp = getBookProgress(id);
+      return book.secrets.map((sec) => {
+        const found = bp.secretsFound.includes(sec.chapter);
+        return `
+          <div class="secret-tile ${found ? "unlocked" : ""}">
+            <div class="secret-tile-icon">${found ? sec.icon : "❔"}</div>
+            <div class="secret-tile-name">${found ? escapeHtml(sec.name) : "Hidden Secret"}</div>
+            <div class="secret-tile-ch">${escapeHtml(book.shortTitle || id)} • Ch ${sec.chapter}</div>
+          </div>
+        `;
+      });
+    }).join("");
+
+    container.innerHTML = `
+      <div class="passport-summary">
+        <span>🏅 Book Badges: <strong>${earnedBadges}/${BOOK_IDS.length}</strong></span>
+        <span>🔭 Total Secrets Collected: <strong>${totalSecretsFound}/${totalSecretsAll}</strong></span>
+      </div>
+      <div class="passport-badges-grid">${badgeRows}</div>
+      <h4 class="passport-section-heading">✨ All Secrets Across Every Book</h4>
+      <div class="secrets-grid">${allSecretTiles}</div>
+    `;
+
+    container.querySelectorAll("[data-jump-book]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dom.libraryModal.classList.add("hidden");
+        switchBook(btn.dataset.jumpBook, 0);
+      });
+    });
+  }
+
   function openLibraryModal() {
     stopReading();
     const totalStars = computeTotalStars();
@@ -555,14 +606,37 @@
       </div>
       <div class="rank-progress-wrap">
         <div class="rank-next-label">
-          ${rank.next ? `${rank.next.min - totalStars} ★ to ${rank.next.icon} ${rank.next.title}` : "🏆 Highest Galactic Rank Reached!"}
+          ${rank.next ? `${rank.next.min - totalStars} ★ to ${rank.next.icon} ${rank.next.title}` : "🏆 Highest Cosmic Architect Rank Reached!"}
         </div>
         <div class="rank-bar-track">
           <div class="rank-bar-fill" style="width:${rank.pct}%"></div>
         </div>
       </div>
+      <div class="library-mode-switch">
+        <button type="button" id="btn-mode-shelf" class="scene-btn ${libraryViewMode === "shelf" ? "active" : ""}">📚 Bookshelf</button>
+        <button type="button" id="btn-mode-passport" class="scene-btn ${libraryViewMode === "passport" ? "active" : ""}">🏅 Trophy Passport</button>
+      </div>
     `;
 
+    dom.rankBanner.querySelector("#btn-mode-shelf").addEventListener("click", () => {
+      libraryViewMode = "shelf";
+      AUDIO.playSfx("click");
+      openLibraryModal();
+    });
+
+    dom.rankBanner.querySelector("#btn-mode-passport").addEventListener("click", () => {
+      libraryViewMode = "passport";
+      AUDIO.playSfx("sparkle");
+      openLibraryModal();
+    });
+
+    if (libraryViewMode === "passport") {
+      renderPassportGrid(dom.libraryGrid);
+      dom.libraryModal.classList.remove("hidden");
+      return;
+    }
+
+    dom.libraryGrid.className = "library-grid";
     dom.libraryGrid.innerHTML = "";
 
     BOOK_IDS.forEach((id) => {
@@ -604,29 +678,6 @@
 
       dom.libraryGrid.appendChild(card);
     });
-
-    if (!BOOKS.book3) {
-      const teaser = document.createElement("div");
-      teaser.className = "book-card coming-soon";
-      teaser.innerHTML = `
-        <div>
-          <div class="book-card-cover" style="background: linear-gradient(135deg, #6d28d9, #1e1b4b);">
-            <span class="book-card-emoji">🪐</span>
-            <div class="book-card-title">Book 3: Wild Wonders of Deep Space</div>
-          </div>
-          <p class="book-card-sub" style="margin-top:8px;">
-            Birth of Stars, Milky Way, Pluto, Weird Exoplanets, James Webb Telescope &amp; the Dinosaur Asteroid!
-          </p>
-        </div>
-        <div>
-          <div class="book-card-stats">
-            <span class="stat-chip">🔒 Priority 3 Upgrade</span>
-          </div>
-          <button type="button" class="book-card-action" disabled style="margin-top:10px;">Coming Next on Shelf ✨</button>
-        </div>
-      `;
-      dom.libraryGrid.appendChild(teaser);
-    }
 
     dom.libraryModal.classList.remove("hidden");
   }
@@ -773,6 +824,7 @@
           openGlossaryModal(glossBtn.dataset.term);
           return;
         }
+        stopReading();
         setReadingUI(true, sIdx);
         AUDIO.speakText(sentence, {
           onEnd: () => setReadingUI(false, -1)
@@ -817,7 +869,7 @@
         const ctx = dom.sceneCanvas.getContext("2d");
         ctx.fillStyle = "#0b1230";
         ctx.fillRect(0, 0, dom.sceneCanvas.width, dom.sceneCanvas.height);
-        ctx.fillStyle = "#ffe066";
+        ctx.fillStyle = "#fde047";
         ctx.font = "700 18px Fredoka, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`Scene missing for ${book.shortTitle || book.id}`, dom.sceneCanvas.width / 2, 200);
@@ -1105,7 +1157,7 @@
       dom.voiceStatusBadge.textContent = `✅ Indian English Ready: ${info.selectedVoice ? info.selectedVoice.name : "en-IN"}`;
       dom.voiceStatusBadge.classList.remove("warn");
     } else {
-      dom.voiceStatusBadge.textContent = "⚠️ No Indian voice pack detected — using closest English voice with en-IN tuning.";
+      dom.voiceStatusBadge.textContent = "⚠️ No en-IN voice installed on this device — using closest English voice.";
       dom.voiceStatusBadge.classList.add("warn");
     }
 
@@ -1189,10 +1241,11 @@
   }
 
   /* -------------------------------------------------------
-     Event Wiring (Clicks, Keyboard, Canvas Pointer, Touch Swipe)
+     Event Wiring
      ------------------------------------------------------- */
   function bindEvents() {
     dom.btnLibrary.addEventListener("click", () => {
+      libraryViewMode = "shelf";
       AUDIO.playSfx("click");
       openLibraryModal();
     });
@@ -1227,7 +1280,6 @@
       }
     });
 
-    // Touch Swipe Left/Right on Book Stage
     let touchStartX = 0;
     let touchStartY = 0;
     let touchInCanvas = false;
@@ -1256,7 +1308,6 @@
       { passive: true }
     );
 
-    // Canvas Tap / Click Mapping
     dom.sceneCanvas.addEventListener("pointerdown", (e) => {
       if (!activeScene || typeof activeScene.onPointerDown !== "function") return;
       const rect = dom.sceneCanvas.getBoundingClientRect();
@@ -1274,6 +1325,7 @@
       const book = getActiveBook();
       const ch = book.chapters[getBookProgress().currentChapter];
       if (ch && ch.fact) {
+        stopReading();
         AUDIO.playSfx("sparkle");
         AUDIO.speakText(`Did you know? ${ch.fact}`, {
           onStart: () => MASCOT.setTalking(true),
@@ -1282,7 +1334,6 @@
       }
     });
 
-    // Voice Popover
     dom.btnVoiceMenu.addEventListener("click", (e) => {
       e.stopPropagation();
       dom.voicePopover.classList.toggle("hidden");
@@ -1423,9 +1474,6 @@
     });
   }
 
-  /* -------------------------------------------------------
-     Public Extension API (used by js/labs.js & Book 4 Game)
-     ------------------------------------------------------- */
   window.CosmicApp = {
     getExplorerName: () => state.name,
     getTotalStars: () => computeTotalStars(),
@@ -1448,14 +1496,11 @@
         onStart: () => MASCOT.setTalking(true),
         onEnd: () => MASCOT.setTalking(false)
       }),
-    stopSpeech: () => AUDIO.stopSpeech(),
+    stopSpeech: () => stopReading(),
     sfx: (type) => AUDIO.playSfx(type),
     mascotCheer: (msg) => MASCOT.cheer(msg)
   };
 
-  /* -------------------------------------------------------
-     Boot Sequence
-     ------------------------------------------------------- */
   function init() {
     initStarfield();
 

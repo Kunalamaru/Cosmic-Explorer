@@ -7,14 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
-  <!-- Live Deep-Space Starfield Backdrop -->
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- Top Control Bar -->
     <header class="top-bar">
       <div class="brand-cluster">
         <button id="btn-library" class="icon-pill library-pill" title="Cosmic Library Bookshelf" aria-label="Open Cosmic Library">
@@ -59,7 +57,6 @@
             <span class="pill-label">Voice</span>
           </button>
 
-          <!-- Voice Picker Popover -->
           <div id="voice-popover" class="voice-popover hidden" role="dialog" aria-label="Voice Settings">
             <div class="popover-header">
               <strong>🇮🇳 Indian English Narrator</strong>
@@ -106,12 +103,10 @@
       </div>
     </header>
 
-    <!-- Hardcover Open Book Stage -->
     <main class="book-stage" id="book-stage">
       <div class="book-wrapper" id="book-wrapper">
         <div class="book-hardcover" id="book-hardcover">
           <div class="book-spread" id="book-spread">
-            <!-- LEFT PAGE: Story, Glossary Words, Fun Fact & Audio Controls -->
             <section class="book-page page-left" id="page-left" aria-label="Story Page">
               <div class="page-top-meta">
                 <span class="chapter-pill" id="chapter-badge">Cover</span>
@@ -142,7 +137,6 @@
                 </p>
               </div>
 
-              <!-- Read Aloud Action Bar -->
               <div class="read-controls">
                 <button id="btn-read-page" class="btn-read">
                   <span id="read-btn-icon">🔊</span>
@@ -153,21 +147,17 @@
                 </div>
               </div>
 
-              <!-- Hidden Space Secret Collectible -->
               <button id="secret-spot" class="secret-spot hidden" title="What is hiding here?" aria-label="Hidden space secret"></button>
             </section>
 
-            <!-- Realistic Center Book Spine -->
             <div class="book-spine" aria-hidden="true"></div>
 
-            <!-- RIGHT PAGE: 60fps Interactive Canvas OR Book Quiz -->
             <section class="book-page page-right" id="page-right" aria-label="Interactive Space Page">
               <div class="page-top-meta">
                 <span class="interact-pill" id="interact-badge">✨ Interactive Lab</span>
                 <span class="page-number" id="page-num-right">2</span>
               </div>
 
-              <!-- Interactive Canvas View -->
               <div class="scene-wrapper" id="scene-wrapper">
                 <div class="canvas-frame">
                   <canvas id="scene-canvas" width="600" height="440"></canvas>
@@ -178,7 +168,6 @@
                 <div class="scene-controls" id="scene-controls"></div>
               </div>
 
-              <!-- Book Quiz & Downloadable Badge View -->
               <div class="quiz-wrapper hidden" id="quiz-wrapper">
                 <div id="quiz-stage"></div>
               </div>
@@ -187,11 +176,9 @@
         </div>
       </div>
 
-      <!-- Mobile Swipe Helper -->
       <div class="swipe-tip" aria-hidden="true">👆 Swipe left or right to turn pages</div>
     </main>
 
-    <!-- Bottom Star Trail Navigation -->
     <footer class="star-trail-bar">
       <button id="btn-prev" class="nav-btn" aria-label="Previous Page">
         <span>◀</span>
@@ -207,7 +194,6 @@
     </footer>
   </div>
 
-  <!-- Reactive Animated Space Mascot ("Cosmo the Space Pup") -->
   <div id="mascot-widget" class="mascot-widget" aria-live="polite">
     <div id="mascot-bubble" class="mascot-bubble hidden">
       <p id="mascot-text">Namaste! Tap me anytime for a space tip!</p>
@@ -217,21 +203,15 @@
     </button>
   </div>
 
-  <!-- Cosmic Library Bookshelf Hub Modal -->
   <div id="library-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="library-title">
     <div class="modal-card library-card">
       <button class="modal-close" data-close="library-modal" aria-label="Close">✕</button>
       <h3 id="library-title">📚 Cosmic Explorer Library</h3>
-
-      <!-- Astronaut Rank Progress Banner -->
       <div id="rank-banner" class="rank-banner"></div>
-
-      <!-- Bookshelf Grid -->
       <div id="library-grid" class="library-grid"></div>
     </div>
   </div>
 
-  <!-- Space Discovery Lab Modal -->
   <div id="lab-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lab-title">
     <div class="modal-card library-card">
       <button class="modal-close" data-close="lab-modal" aria-label="Close">✕</button>
@@ -242,7 +222,6 @@
     </div>
   </div>
 
-  <!-- Tap-a-Word Glossary Modal -->
   <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-term">
     <div class="modal-card glossary-card">
       <button class="modal-close" data-close="glossary-modal" aria-label="Close">✕</button>
@@ -254,7 +233,6 @@
     </div>
   </div>
 
-  <!-- Cosmic Secrets Sticker Album Modal -->
   <div id="secrets-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="secrets-title">
     <div class="modal-card wide-card">
       <button class="modal-close" data-close="secrets-modal" aria-label="Close">✕</button>
@@ -264,7 +242,6 @@
     </div>
   </div>
 
-  <!-- Table of Contents Modal -->
   <div id="toc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="toc-title">
     <div class="modal-card wide-card">
       <button class="modal-close" data-close="toc-modal" aria-label="Close">✕</button>
@@ -273,7 +250,6 @@
     </div>
   </div>
 
-  <!-- Explorer Profile & Rank Modal -->
   <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
     <div class="modal-card">
       <button class="modal-close" data-close="profile-modal" aria-label="Close">✕</button>
@@ -289,35 +265,34 @@
     </div>
   </div>
 
-  <!-- Toast Banner for Secret Finds & Achievements -->
   <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
-  <!-- Shared NASA / ISRO Photorealistic Graphics Engine (MUST load before all scenes) -->
-  <script src="js/gfx-engine.js?v=10"></script>
+  <!-- Shared NASA / ISRO Photorealistic Graphics Engine -->
+  <script src="js/gfx-engine.js?v=11"></script>
 
   <!-- Book 1 -->
-  <script src="js/data.js?v=10"></script>
-  <script src="js/audio.js?v=10"></script>
-  <script src="js/mascot.js?v=10"></script>
-  <script src="js/scenes-part1.js?v=10"></script>
-  <script src="js/scenes-part2.js?v=10"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/audio.js?v=11"></script>
+  <script src="js/mascot.js?v=11"></script>
+  <script src="js/scenes-part1.js?v=11"></script>
+  <script src="js/scenes-part2.js?v=11"></script>
 
   <!-- Book 2 -->
-  <script src="js/book2-data.js?v=10"></script>
-  <script src="js/book2-scenes.js?v=10"></script>
+  <script src="js/book2-data.js?v=11"></script>
+  <script src="js/book2-scenes.js?v=11"></script>
 
   <!-- Space Discovery Lab (7-Tab STEM Playground) -->
-  <script src="js/labs.js?v=10"></script>
+  <script src="js/labs.js?v=11"></script>
 
   <!-- Book 3 -->
-  <script src="js/book3-data.js?v=10"></script>
-  <script src="js/book3-scenes.js?v=10"></script>
+  <script src="js/book3-data.js?v=11"></script>
+  <script src="js/book3-scenes.js?v=11"></script>
 
   <!-- Book 4: Future Space Cities -->
-  <script src="js/book4-data.js?v=10"></script>
-  <script src="js/book4-scenes.js?v=10"></script>
+  <script src="js/book4-data.js?v=11"></script>
+  <script src="js/book4-scenes.js?v=11"></script>
 
   <!-- Master Multi-Book Controller -->
-  <script src="js/app.js?v=10"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>
