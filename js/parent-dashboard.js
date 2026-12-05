@@ -139,7 +139,13 @@ window.CosmicParentDashboard = (function () {
               New PIN:
               <input id="inp-new-pin" type="password" maxlength="8" placeholder="4+ digits" style="width:88px;padding:4px;border:1px solid #cbd5e1;border-radius:6px;" />
             </label>
-            <button type="button" id="btn-save-parent" class="scene-btn active">💾 Save Controls</button>
+          </div>
+          <div class="rocket-action-row" style="margin-top:8px;">
+            <label style="font-size:0.82rem;font-weight:700;flex:1;min-width:240px;">
+              Google Search AI Proxy URL (Cloudflare Worker):
+              <input id="inp-ai-proxy" type="url" value="${parent.aiProxyUrl || ""}" placeholder="https://cosmo-ai.your-name.workers.dev" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;" />
+            </label>
+            <button type="button" id="btn-save-parent" class="scene-btn active" style="align-self:flex-end;">💾 Save Controls</button>
           </div>
         </div>
 
@@ -198,9 +204,11 @@ window.CosmicParentDashboard = (function () {
       const aiOn = container.querySelector("#chk-parent-ai").checked;
       const limit = Number(container.querySelector("#inp-daily-limit").value) || 45;
       const newPin = container.querySelector("#inp-new-pin").value.trim();
+      const proxyUrl = container.querySelector("#inp-ai-proxy").value.trim();
       window.CosmicProfiles.updateParent((p) => {
         p.aiEnabled = aiOn;
         p.dailyLimitMin = Math.max(10, Math.min(180, limit));
+        p.aiProxyUrl = proxyUrl;
         if (newPin.length >= 4) p.pin = newPin;
       });
       if (api) api.showToast("✅ Parent controls saved!");
