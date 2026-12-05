@@ -2002,3 +2002,58 @@ button {
     bottom: 78px;
   }
 }
+
+/* Book 5 Hardcover Theme & Orbital Space Telescope Lab */
+.book-hardcover.theme-amber {
+  background: linear-gradient(135deg, #78350f, #b45309 52%, #451a03);
+  border-color: #fde047;
+}
+
+.scope-header-row {
+  margin-bottom: 10px;
+}
+
+.scope-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 240px;
+  gap: 12px;
+  align-items: start;
+}
+
+.scope-list {
+  max-height: 410px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.scope-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.scope-item.active {
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  border-color: #4f46e5;
+  color: #ffffff;
+}
+
+@media (max-width: 780px) {
+  .scope-layout {
+    grid-template-columns: 1fr;
+  }
+  .scope-list {
+    max-height: 220px;
+  }
+}

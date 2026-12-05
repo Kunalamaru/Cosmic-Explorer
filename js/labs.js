@@ -139,6 +139,7 @@ window.CosmicLabs = (function () {
   let audioCloseTimer = null;
 
   function stopLabAnim() {
+    if (window.CosmicTelescopeLab) window.CosmicTelescopeLab.stopAnim();
     if (labAnimId) {
       cancelAnimationFrame(labAnimId);
       labAnimId = null;
@@ -319,11 +320,12 @@ window.CosmicLabs = (function () {
       { id: "scale", label: "📏 Scale & Travel" },
       { id: "orbit", label: "🛰️ Orbit Slingshot" },
       { id: "signal", label: "📡 Signal & Sound" },
-      { id: "suit", label: "👩‍🚀 Suit & Hazards" }
+      { id: "suit", label: "👩‍🚀 Suit & Hazards" },
+      { id: "telescope", label: "🔭 Space Telescope (65)" }
     ];
 
     containerEl.innerHTML = `
-      <h3 id="lab-title">🧪 Space Discovery Lab • 7-Tab STEM Playground</h3>
+      <h3 id="lab-title">🧪 Space Discovery Lab • 8-Tab STEM Playground</h3>
       <div class="lab-tabs" role="tablist">
         ${tabs
           .map(
@@ -350,6 +352,7 @@ window.CosmicLabs = (function () {
     else if (activeTab === "scale") renderScaleLab(body);
     else if (activeTab === "orbit") renderOrbitLab(body);
     else if (activeTab === "signal") renderSignalLab(body);
+    else if (activeTab === "telescope" && window.CosmicTelescopeLab) window.CosmicTelescopeLab.render(body, appApi);
     else renderSuitLab(body);
   }
 

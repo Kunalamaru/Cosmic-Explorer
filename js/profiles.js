@@ -7,7 +7,7 @@ window.CosmicProfiles = (function () {
   const LEGACY_CITY_KEY = "cosmic_book4_city_wins_v1";
 
   let root = null;
-  let bookIds = ["book1", "book2", "book3", "book4"];
+  let bookIds = ["book1", "book2", "book3", "book4", "book5"];
   let sessionStartMs = Date.now();
   let timeTicker = null;
 
@@ -32,6 +32,7 @@ window.CosmicProfiles = (function () {
       selectedWorld: "moon",
       earned: {},
       readCards: [],
+      observedBodies: [],
       travelDest: "moon",
       travelVeh: "rocket",
       orbitSpeed: 54,
