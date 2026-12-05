@@ -11,7 +11,10 @@ window.COSMIC_BOOKS.book2 = {
   subtitle: "Seasons, Eclipses, Tides, Auroras & India's Night Sky",
   coverIcon: "🌌",
   themeColor: "#00b8a9",
+  hardcoverClass: "theme-teal",
   badgeTitle: "CERTIFIED SKY WATCHER",
+  badgeLine1: "CERTIFIED",
+  badgeLine2: "SKY WATCHER",
   badgeIcon: "🔭",
   quizChapterId: 7,
 

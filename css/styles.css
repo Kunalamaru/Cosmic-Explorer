@@ -1,6 +1,6 @@
 /* =========================================================
    Cosmic Explorer: Multi-Book Space Learning Library
-   Complete Master Stylesheet (Books 1–4 + 7-Tab Lab + Child Profiles)
+   Complete Master Stylesheet (Books 1–4 + 7-Tab Lab + Passport)
    ========================================================= */
 
 :root {
@@ -80,9 +80,7 @@ button {
   gap: 10px;
 }
 
-/* ---------------------------------------------------------
-   1. Top Control Bar & Indian Voice Popover
-   --------------------------------------------------------- */
+/* Top Control Bar & Indian Voice Popover */
 .top-bar {
   display: flex;
   align-items: center;
@@ -294,9 +292,7 @@ button {
   line-height: 1.35;
 }
 
-/* ---------------------------------------------------------
-   2. Hardcover Open Book Stage & 4 Book Themes
-   --------------------------------------------------------- */
+/* Hardcover Open Book Stage & 4 Book Themes */
 .book-stage {
   flex: 1;
   display: flex;
@@ -432,9 +428,7 @@ button {
   color: #8b7e66;
 }
 
-/* ---------------------------------------------------------
-   3. Story Page, Glossary Words & Read-Aloud Bar
-   --------------------------------------------------------- */
+/* Left Story Page, Glossary Words & Read-Aloud Bar */
 .story-scroll {
   flex: 1;
   overflow-y: auto;
@@ -668,9 +662,7 @@ button {
   }
 }
 
-/* ---------------------------------------------------------
-   4. Interactive Canvas Page & Quiz / Badge View
-   --------------------------------------------------------- */
+/* Right Interactive Canvas Page & Quiz / Badge View */
 .scene-wrapper {
   flex: 1;
   display: flex;
@@ -868,9 +860,7 @@ button {
   color: #a5b4fc;
 }
 
-/* ---------------------------------------------------------
-   5. Bottom Star Trail Bar & Cosmo Mascot Widget
-   --------------------------------------------------------- */
+/* Bottom Star Trail Bar & Cosmo Mascot Widget */
 .star-trail-bar {
   display: flex;
   align-items: center;
@@ -1030,9 +1020,7 @@ button {
   }
 }
 
-/* ---------------------------------------------------------
-   6. Modals, Bookshelf, Passport & Child Profile Roster
-   --------------------------------------------------------- */
+/* Modals, Bookshelf & Cross-Book Trophy Passport */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1048,7 +1036,7 @@ button {
 .modal-card {
   position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
   max-height: 90vh;
   overflow-y: auto;
   background: #fffdf7;
@@ -1203,138 +1191,6 @@ button {
   gap: 6px;
 }
 
-/* Individual Child Profile Switcher & Roster */
-.child-switch-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.child-switch-chip {
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(191, 219, 254, 0.3);
-  color: #f8fafc;
-  font-size: 0.8rem;
-  font-weight: 700;
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-
-.child-switch-chip:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.child-switch-chip.active {
-  background: #ffb800;
-  color: #1c1000;
-  border-color: #ffe066;
-}
-
-.child-profiles-panel {
-  margin: 14px 0;
-  padding-top: 12px;
-  border-top: 1.5px dashed #cbd5e1;
-  text-align: left;
-}
-
-.child-roster-heading {
-  font-family: "Fredoka", sans-serif;
-  font-size: 0.9rem;
-  color: #312e81;
-  margin-bottom: 6px;
-}
-
-.child-roster-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.child-profile-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1.5px solid #cbd5e1;
-}
-
-.child-profile-row.active {
-  background: #eef2ff;
-  border-color: #4f46e5;
-}
-
-.child-pick-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  text-align: left;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.child-del-btn {
-  padding: 4px 7px;
-  border-radius: 8px;
-  background: #fef2f2;
-  font-size: 0.82rem;
-}
-
-.child-create-box {
-  margin-top: 8px;
-}
-
-.avatar-choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.avatar-choice-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f1f5f9;
-  border: 1.5px solid #cbd5e1;
-  font-size: 1.1rem;
-  transition: transform 0.12s ease;
-}
-
-.avatar-choice-btn.active {
-  background: #fde047;
-  border-color: #f59e0b;
-  transform: scale(1.08);
-}
-
-.child-create-inputs {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.compact-input {
-  margin: 0 !important;
-  padding: 8px 10px !important;
-  font-size: 0.9rem !important;
-  flex: 1;
-  text-align: left !important;
-}
-
-.age-input {
-  max-width: 68px;
-  text-align: center !important;
-}
-
 .library-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -1440,6 +1296,7 @@ button {
   box-shadow: 0 5px 14px rgba(245, 158, 11, 0.3);
 }
 
+/* Cross-Book Trophy & Sticker Passport */
 .passport-wrap {
   text-align: left;
 }
@@ -1628,9 +1485,7 @@ button {
   align-items: center;
 }
 
-/* ---------------------------------------------------------
-   7. Space Discovery Lab (7-Tab STEM Playground)
-   --------------------------------------------------------- */
+/* Space Discovery Lab */
 .lab-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1925,9 +1780,6 @@ button {
   gap: 8px;
 }
 
-/* ---------------------------------------------------------
-   8. Toast Banner & Responsive Breakpoints
-   --------------------------------------------------------- */
 .toast-banner {
   position: fixed;
   bottom: 76px;
@@ -2013,5 +1865,140 @@ button {
   .rank-banner {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   Cosmic Explorer 2.0 — Phase 1–8 UI & Accessibility Upgrades
+   ========================================================= */
+.missions-pill {
+  background: linear-gradient(135deg, #ea580c, #f59e0b);
+  border-color: #fde68a;
+  color: #ffffff;
+}
+
+.achievements-pill {
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  border-color: #f5d0fe;
+  color: #ffffff;
+}
+
+.cosmo-pill {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  border-color: #bae6fd;
+  color: #ffffff;
+}
+
+.parent-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 224, 102, 0.5);
+  color: #fde68a;
+}
+
+/* 6-Step Learning Methodology Strip */
+.method-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.method-step {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.method-step.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.method-step.active {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #818cf8;
+}
+
+/* Cosmo AI Space Teacher Chat */
+.cosmo-chat-log {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.cosmo-msg {
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.42;
+  max-width: 90%;
+}
+
+.cosmo-msg.bot {
+  align-self: flex-start;
+  background: #ffffff;
+  color: #182042;
+  border: 1.5px solid #c7d2fe;
+}
+
+.cosmo-msg.user {
+  align-self: flex-end;
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.cosmo-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Parent Dashboard Sections */
+.parent-section {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.parent-section h4 {
+  font-size: 1rem;
+  color: #182042;
+  margin-bottom: 4px;
+}
+
+/* Fix #5: Prevent Mascot & Hidden Secret Spot Overlap */
+.secret-spot {
+  z-index: 20;
+}
+
+@media (max-width: 640px) {
+  .icon-pill,
+  .nav-btn,
+  .scene-btn,
+  .star-dot,
+  .modal-close {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .mascot-widget {
+    right: 8px;
+    bottom: 78px;
   }
 }

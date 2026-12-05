@@ -28,7 +28,8 @@ window.CosmicAudio = (function () {
   let allVoices = [];
   let indianVoices = [];
   let otherVoices = [];
-  let selectedVoiceURI = null;
+  const VOICE_URI_KEY = "cosmic_explorer_voice_uri_v1";
+  let selectedVoiceURI = (function () { try { return localStorage.getItem(VOICE_URI_KEY) || null; } catch (_) { return null; } })();
   let rate = 0.92;
   let useMp3 = true;
   let sfxEnabled = true;
@@ -521,7 +522,9 @@ window.CosmicAudio = (function () {
     getVoicesInfo,
     setVoiceByURI(uri) {
       selectedVoiceURI = uri;
+      try { if (uri) localStorage.setItem(VOICE_URI_KEY, uri); } catch (_) {}
     },
+    getAudioContext: ensureAudioCtx,
     setRate(val) {
       rate = Math.max(0.7, Math.min(1.25, Number(val) || 0.92));
     },

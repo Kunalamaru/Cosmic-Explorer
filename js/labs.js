@@ -11,8 +11,46 @@ window.CosmicLabs = (function () {
   const LAB_STORE_KEY = "cosmic_explorer_labs_v2";
   let labSaved = loadLabSaved();
 
+  function defaultLabState() {
+    return {
+      age: 8,
+      weightKg: 25,
+      selectedWorld: "moon",
+      earned: {},
+      readCards: [],
+      travelDest: "moon",
+      travelVeh: "rocket",
+      orbitSpeed: 54,
+      orbitAngle: 0,
+      orbitBody: "earth",
+      airPct: 100,
+      dopplerDir: "approach",
+      signalMsg: "NAMASTE",
+      suitLayers: {
+        cool: true,
+        pressure: true,
+        armor: false,
+        visor: false,
+        o2: false
+      }
+    };
+  }
+
   function loadLabSaved() {
     try {
+      if (window.CosmicProfiles && typeof window.CosmicProfiles.getActiveChild === "function") {
+        const child = window.CosmicProfiles.getActiveChild();
+        if (child && child.labState) {
+          const p = child.labState;
+          return {
+            ...defaultLabState(),
+            ...p,
+            earned: p.earned || {},
+            readCards: Array.isArray(p.readCards) ? p.readCards : [],
+            suitLayers: { ...defaultLabState().suitLayers, ...(p.suitLayers || {}) }
+          };
+        }
+      }
       const raw = localStorage.getItem(LAB_STORE_KEY) || localStorage.getItem("cosmic_explorer_labs_v1");
       if (raw) {
         const p = JSON.parse(raw);
@@ -65,6 +103,12 @@ window.CosmicLabs = (function () {
   }
 
   function saveLabState() {
+    if (window.CosmicProfiles && typeof window.CosmicProfiles.updateActiveChild === "function") {
+      window.CosmicProfiles.updateActiveChild((child) => {
+        child.labState = JSON.parse(JSON.stringify(labSaved));
+      });
+      return;
+    }
     try {
       localStorage.setItem(LAB_STORE_KEY, JSON.stringify(labSaved));
     } catch (_) {}
@@ -101,16 +145,21 @@ window.CosmicLabs = (function () {
     }
   }
 
+  function getSharedAudioCtx() {
+    if (window.CosmicAudio && typeof window.CosmicAudio.getAudioContext === "function") {
+      return window.CosmicAudio.getAudioContext();
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!activeAudioCtx) activeAudioCtx = new AC();
+    if (activeAudioCtx.state === "suspended") activeAudioCtx.resume().catch(() => {});
+    return activeAudioCtx;
+  }
+
   function closeAudioProbe() {
     if (audioCloseTimer) {
       clearTimeout(audioCloseTimer);
       audioCloseTimer = null;
-    }
-    if (activeAudioCtx) {
-      try {
-        activeAudioCtx.close();
-      } catch (_) {}
-      activeAudioCtx = null;
     }
   }
 
@@ -1192,19 +1241,17 @@ window.CosmicLabs = (function () {
 
     function playTone(freq, gainVol, durationSec) {
       closeAudioProbe();
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC || gainVol <= 0.01) return;
-      activeAudioCtx = new AC();
-      const osc = activeAudioCtx.createOscillator();
-      const g = activeAudioCtx.createGain();
+      const ctx = getSharedAudioCtx();
+      if (!ctx || gainVol <= 0.01) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, activeAudioCtx.currentTime);
-      g.gain.setValueAtTime(Math.min(0.22, gainVol), activeAudioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, activeAudioCtx.currentTime + durationSec);
-      osc.connect(g).connect(activeAudioCtx.destination);
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(Math.min(0.22, gainVol), ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationSec);
+      osc.connect(g).connect(ctx.destination);
       osc.start();
-      osc.stop(activeAudioCtx.currentTime + durationSec);
-      audioCloseTimer = setTimeout(closeAudioProbe, Math.round(durationSec * 1000) + 120);
+      osc.stop(ctx.currentTime + durationSec);
     }
 
     root.querySelector("#air-slider").addEventListener("input", (e) => {
@@ -1254,21 +1301,19 @@ window.CosmicLabs = (function () {
       }
       root.querySelector("#morse-out").textContent = m;
       rewardOnce("signal_lab", 2, "Tested Space Sound & Deep-Space Signals!");
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      closeAudioProbe();
-      activeAudioCtx = new AC();
-      let t = activeAudioCtx.currentTime + 0.05;
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+      let t = ctx.currentTime + 0.05;
       for (const ch of m) {
         if (ch === "." || ch === "-") {
           const dur = ch === "." ? 0.08 : 0.22;
-          const osc = activeAudioCtx.createOscillator();
-          const g = activeAudioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(740, t);
           g.gain.setValueAtTime(0.14, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(g).connect(activeAudioCtx.destination);
+          osc.connect(g).connect(ctx.destination);
           osc.start(t);
           osc.stop(t + dur);
           t += dur + 0.07;
@@ -1276,8 +1321,6 @@ window.CosmicLabs = (function () {
           t += 0.12;
         }
       }
-      const totalMs = Math.round((t - activeAudioCtx.currentTime) * 1000) + 150;
-      audioCloseTimer = setTimeout(closeAudioProbe, totalMs);
     });
   }
 
@@ -1591,7 +1634,11 @@ window.CosmicLabs = (function () {
     open(container, api) {
       containerEl = container;
       appApi = api;
+      labSaved = loadLabSaved();
       renderShell();
+    },
+    reload() {
+      labSaved = loadLabSaved();
     },
     reset() {
       stopLabAnim();

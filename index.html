@@ -2,12 +2,14 @@
 <html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b24" />
   <title>Cosmic Explorer: Space Learning Library</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=12" />
+  <link rel="stylesheet" href="css/styles.css?v=20" />
 </head>
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
@@ -40,7 +42,27 @@
           <span class="pill-label">Space Lab</span>
         </button>
 
-        <button id="btn-profile" class="icon-pill profile-pill" title="Child Profiles, Rank & Name">
+        <button id="btn-missions" class="icon-pill missions-pill" title="Space Missions">
+          <span>🚀</span>
+          <span class="pill-label">Missions</span>
+        </button>
+
+        <button id="btn-achievements" class="icon-pill achievements-pill" title="Achievements & Badges">
+          <span>🏅</span>
+          <span class="pill-label">Badges</span>
+        </button>
+
+        <button id="btn-cosmo-ai" class="icon-pill cosmo-pill" title="Ask Cosmo AI Space Teacher">
+          <span>🐾</span>
+          <span class="pill-label">Ask Cosmo</span>
+        </button>
+
+        <button id="btn-parent" class="icon-pill parent-pill" title="Parent Dashboard (PIN Protected)">
+          <span>🔒</span>
+          <span class="pill-label">Parent</span>
+        </button>
+
+        <button id="btn-profile" class="icon-pill profile-pill" title="Explorer Rank & Profile">
           <span>👩‍🚀</span>
           <span id="explorer-name-badge">Space Explorer</span>
           <span id="total-stars-pill" class="mini-star-tag">★ 1</span>
@@ -114,6 +136,7 @@
               </div>
 
               <div class="story-scroll" id="story-scroll">
+                <div id="method-strip" class="method-strip" aria-label="Learning Steps"></div>
                 <h2 class="chapter-title" id="chapter-title">Cosmic Explorer</h2>
                 <p class="chapter-subtitle" id="chapter-subtitle">An Animated Journey Through Space</p>
 
@@ -254,45 +277,77 @@
     <div class="modal-card">
       <button class="modal-close" data-close="profile-modal" aria-label="Close">✕</button>
       <div class="glossary-emoji">👩‍🚀</div>
-      <h3 id="profile-title">Child Profiles &amp; Explorer Rank</h3>
+      <h3 id="profile-title">Who is Exploring Today?</h3>
       <div id="profile-rank-summary" class="profile-rank-summary"></div>
-      <p class="modal-sub">Active child's name appears on Space Badges and saves stars separately per child!</p>
-      <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter active child's name..." />
+      <p class="modal-sub">Your name appears on every Space Badge and saves your stars across all books!</p>
+      <input id="input-explorer-name" class="text-input" type="text" maxlength="24" placeholder="Enter your name..." />
       <div class="modal-actions">
-        <button id="btn-save-profile" class="btn-primary">Save Active Name 🚀</button>
-        <button id="btn-reset-progress" class="btn-danger-ghost">Reset Active Child's Progress</button>
+        <button id="btn-save-profile" class="btn-primary">Save Name 🚀</button>
+        <button id="btn-open-parent-from-profile" class="scene-btn">🔒 Manage Children &amp; Reset in Parent Dashboard</button>
       </div>
+    </div>
+  </div>
+
+
+  <div id="missions-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="missions-title">
+    <div class="modal-card library-card">
+      <button class="modal-close" data-close="missions-modal" aria-label="Close">✕</button>
+      <div id="missions-container"></div>
+    </div>
+  </div>
+
+  <div id="cosmo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cosmo-title">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="cosmo-modal" aria-label="Close">✕</button>
+      <div id="cosmo-container"></div>
+    </div>
+  </div>
+
+  <div id="parent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parent-title">
+    <div class="modal-card library-card">
+      <button class="modal-close" data-close="parent-modal" aria-label="Close">✕</button>
+      <div id="parent-container"></div>
     </div>
   </div>
 
   <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
 
+  <!-- Cosmic Explorer 2.0 Core Storage, Profiles & Learning Engine -->
+  <script src="js/storage.js?v=20"></script>
+  <script src="js/profiles.js?v=20"></script>
+  <script src="js/learning-engine.js?v=20"></script>
+
   <!-- Shared NASA / ISRO Photorealistic Graphics Engine -->
-  <script src="js/gfx-engine.js?v=12"></script>
+  <script src="js/gfx-engine.js?v=20"></script>
 
   <!-- Book 1 -->
-  <script src="js/data.js?v=12"></script>
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/mascot.js?v=12"></script>
-  <script src="js/scenes-part1.js?v=12"></script>
-  <script src="js/scenes-part2.js?v=12"></script>
+  <script src="js/data.js?v=20"></script>
+  <script src="js/audio.js?v=20"></script>
+  <script src="js/mascot.js?v=20"></script>
+  <script src="js/scenes-part1.js?v=20"></script>
+  <script src="js/scenes-part2.js?v=20"></script>
 
   <!-- Book 2 -->
-  <script src="js/book2-data.js?v=12"></script>
-  <script src="js/book2-scenes.js?v=12"></script>
+  <script src="js/book2-data.js?v=20"></script>
+  <script src="js/book2-scenes.js?v=20"></script>
 
   <!-- Space Discovery Lab (7-Tab STEM Playground) -->
-  <script src="js/labs.js?v=12"></script>
+  <script src="js/labs.js?v=20"></script>
 
   <!-- Book 3 -->
-  <script src="js/book3-data.js?v=12"></script>
-  <script src="js/book3-scenes.js?v=12"></script>
+  <script src="js/book3-data.js?v=20"></script>
+  <script src="js/book3-scenes.js?v=20"></script>
 
   <!-- Book 4: Future Space Cities -->
-  <script src="js/book4-data.js?v=12"></script>
-  <script src="js/book4-scenes.js?v=12"></script>
+  <script src="js/book4-data.js?v=20"></script>
+  <script src="js/book4-scenes.js?v=20"></script>
+
+  <!-- Missions, Cosmo AI & Parent Dashboard -->
+  <script src="js/missions.js?v=20"></script>
+  <script src="js/cosmo-ai.js?v=20"></script>
+  <script src="js/parent-dashboard.js?v=20"></script>
 
   <!-- Master Multi-Book Controller -->
-  <script src="js/app.js?v=12"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>

@@ -899,6 +899,10 @@ window.COSMIC_BOOK_SCENES.book4 = (function () {
     }
 
     function awardWinOnce(worldName) {
+      if (window.CosmicApp && typeof window.CosmicApp.recordCityWin === "function") {
+        window.CosmicApp.recordCityWin(worldName);
+        return;
+      }
       try {
         const raw = localStorage.getItem(WIN_STORE_KEY);
         const wins = raw ? JSON.parse(raw) : {};

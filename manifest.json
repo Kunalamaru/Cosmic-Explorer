@@ -1,0 +1,9 @@
+{
+  "name": "Cosmic Explorer 2.0 — Space Learning Library",
+  "short_name": "Cosmic Explorer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b24",
+  "theme_color": "#070b24",
+  "description": "Interactive space, astronomy & STEM learning platform for children aged 5-10."
+}
